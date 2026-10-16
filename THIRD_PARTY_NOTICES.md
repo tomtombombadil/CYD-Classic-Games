@@ -80,6 +80,8 @@ firmware: the code, including the code that reads the bank
 |---|---|---|
 | [witnessmenow/ESP32-Cheap-Yellow-Display](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display) | 2.8" pinouts, panel settings | MIT |
 | lcdwiki.com datasheets for the ESP32-32E display boards | 3.2"/3.5"/4.0" pinouts | Documentation |
+| [Freenove/Freenove_ESP32_S3_Display](https://github.com/Freenove/Freenove_ESP32_S3_Display) (sketches, TFT_eSPI setup, schematic) | Freenove FNK0104S pinout, panel settings | CC BY-NC-SA 3.0 (documentation; pin facts only) |
+| Espressif's `es8311` codec driver (Apache-2.0, in Freenove's examples) | The ES8311 register values in `src/hal/speaker_es8311.cpp` (our own code) | Apache-2.0 |
 
 ## Sudoku code
 

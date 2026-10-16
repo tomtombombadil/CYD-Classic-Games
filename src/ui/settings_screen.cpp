@@ -299,9 +299,13 @@ void touch_page()
 {
     overlay_begin("Touch");
     overlay_button(overlay(), "Touch Test", action_cb, kTouchTest);
-    overlay_button(overlay(), "Recalibrate", action_cb, kRecal);
-    overlay_text("Recalibrate shows a target in each corner: tap each tip with the stylus. "
-                 "Touch Test shows where taps land.", true);
+    if (shell().recalibrate_touch) {  // resistive touch only (capacitive needs none)
+        overlay_button(overlay(), "Recalibrate", action_cb, kRecal);
+        overlay_text("Recalibrate shows a target in each corner: tap each tip with the stylus. "
+                     "Touch Test shows where taps land.", true);
+    } else {
+        overlay_text("Touch Test shows where taps land.", true);
+    }
     overlay_back(action_cb, kPageBack);
 }
 

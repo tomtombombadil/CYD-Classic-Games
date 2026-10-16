@@ -16,6 +16,7 @@ Same boards as CYD-Sudoku. Firmware files carry the `TTB-CYD-CG_` prefix
 | `TTB-CYD-CG_3.2in_ST7789_Resistive.bin` | `cyd32_st7789_res` | Yes (CYD-Sudoku) |
 | `TTB-CYD-CG_3.5in_ST7796_Resistive.bin` | `cyd35_st7796_res` | No |
 | `TTB-CYD-CG_4.0in_ST7796_Resistive.bin` | `cyd40_st7796_res` | Yes (CYD-Sudoku) |
+| `TTB-CYD-CG_ESP32-S3_4.0in_ST7796_Capacitive.bin` | `s3_40_st7796_cap` | No (Freenove FNK0104S, added 2026-10-16) |
 
 Budget (CYD-Sudoku v1.0.0 as the baseline):
 - Program flash 3 MB. Shared base (Arduino core, LVGL, fonts, LovyanGFX)

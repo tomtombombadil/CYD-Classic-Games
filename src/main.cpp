@@ -90,6 +90,7 @@ void play_tones(const ui::Tone* t, int n)
 
 void set_flip(bool flipped) { lvgl_port_set_rotation((CYD_ROTATION + (flipped ? 2 : 0)) & 3); }
 
+#if BOARD_TOUCH_RESISTIVE
 void recalibrate()
 {
     // Calibration draws with LovyanGFX directly; restarting afterwards gives
@@ -100,18 +101,26 @@ void recalibrate()
     touch_cal_run(gfx);
     ESP.restart();
 }
+#endif
 
 // The whole log on the serial port, for the web flasher's log page
 // (web/l/), which asks with "log". Only on request: at 115200 baud a full
 // log takes over a second to send, and the UI waits for it.
 void dump_log()
 {
+#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
+    Serial.setTxTimeoutMs(500);              // someone is reading: wait for them
+#endif
     Serial.println("---- device log ----");
     Serial.println("CYD Classic Games log");
     Serial.println("Board: " BOARD_NAME);
     Serial.println("Firmware: " CYD_GAMES_VERSION " (" CYD_GAMES_BUILD ")");
     device_log_read([](const char* text, void*) { Serial.println(text); }, nullptr);
     Serial.println("---- end of log ----");
+#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
+    Serial.flush();
+    Serial.setTxTimeoutMs(0);
+#endif
 }
 
 // Commands typed on the serial port (one per line): "log" prints the log.
@@ -139,7 +148,16 @@ void serial_commands()
 
 void setup()
 {
+#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
+    // The chip's own USB port (ESP32-S3): with a computer attached but no
+    // program reading, every full buffer would wait for it - so lines that
+    // don't fit are dropped instead (the "log" command waits, see dump_log)
+    Serial.setTxBufferSize(2048);
     Serial.begin(115200);
+    Serial.setTxTimeoutMs(0);
+#else
+    Serial.begin(115200);
+#endif
     delay(50);
     Serial.println("\nCYD Classic Games " CYD_GAMES_VERSION " (" CYD_GAMES_BUILD ")");
     quiet_peripherals();
@@ -177,7 +195,9 @@ void setup()
     sh.flash_invert      = flash_invert;
     sh.set_brightness    = lvgl_port_set_brightness;
     sh.set_flip          = set_flip;
-    sh.recalibrate_touch = recalibrate;
+#if BOARD_TOUCH_RESISTIVE
+    sh.recalibrate_touch = recalibrate;    // capacitive touch needs no calibration
+#endif
     sh.raw_touch         = lvgl_port_raw_touch;
     sh.stats_append      = stats_store_append;
     sh.stats_read        = stats_store_read;

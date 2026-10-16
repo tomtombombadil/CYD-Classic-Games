@@ -27,7 +27,7 @@ uint32_t board_hash()
     return h;
 }
 
-bool load(uint16_t out[8])
+[[maybe_unused]] bool load(uint16_t out[8])
 {
     if (!storage_begin() || !LittleFS.exists(kCalPath)) return false;
     File f = LittleFS.open(kCalPath, "r");

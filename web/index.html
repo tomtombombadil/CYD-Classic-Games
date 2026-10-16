@@ -246,7 +246,7 @@
     <ol class="steps">
       <li><strong>Use Chrome or Edge on a computer</strong> (Windows, Mac, Linux or a Chromebook). Installing needs the browser to reach USB, which Chrome and Edge can do and most other browsers (Firefox, Safari, phones) can't.</li>
       <li><strong>Plug the board into the computer</strong> with a USB cable that carries data (some cables only charge).</li>
-      <li><strong>Pick your board in the list below and click Install.</strong> Choose the serial port that appears. None on Windows? Install the <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 USB driver</a> and try again.</li>
+      <li><strong>Pick your board in the list below and click Install.</strong> Choose the serial port that appears. None on Windows? Install the <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 USB driver</a> and try again. ESP32-S3 boards need no driver; if no port appears, hold the BOOT key while plugging the board in.</li>
       <li><strong>Wait for "Installation complete",</strong> then press the board's reset button (or unplug it and plug it back in).</li>
     </ol>
 
@@ -265,7 +265,7 @@
   </section>
 
   <h2 id="boards-h">Which board do I have?</h2>
-  <p>Boards are told apart by screen size, display driver and touch type. Check the text printed on the back of the board.</p>
+  <p>Boards are told apart by chip (if it isn't the plain ESP32), screen size, display driver and touch type. Check the text printed on the back of the board.</p>
   <div class="boards" id="boards"><p class="loading">Loading boards…</p></div>
 
   <h2>The games</h2>
@@ -300,10 +300,10 @@
     return e;
   }
 
-  // "3.2\" ST7789 Resistive" -> ["3.2", "ST7789 Resistive"]
-  function split(title) {
-    const m = title.match(/^([\d.]+)"\s*(.*)$/);
-    return m ? [m[1], m[2]] : ["", title];
+  // "3.2\" ST7789 Resistive" -> "3.2"; "ESP32-S3 4.0\" ..." -> "4.0"
+  function size(title) {
+    const m = title.match(/([\d.]+)"/);
+    return m ? m[1] : "";
   }
 
   let boards = [];
@@ -338,15 +338,13 @@
       document.getElementById("ver").textContent = `Firmware ${data.version}, built ${data.built}`;
       boards = data.boards;
       select.replaceChildren(el("option", { value: "" }, "Choose your board…"),
-        ...boards.map(b => { const [s, rest] = split(b.title);
-          return el("option", { value: b.name }, `${s}" ${rest}${b.tested === false ? " (untested)" : ""}`); }));
+        ...boards.map(b => el("option", { value: b.name }, `${b.title}${b.tested === false ? " (untested)" : ""}`)));
       select.disabled = false;
       pick();
       document.getElementById("boards").replaceChildren(...boards.map(b => {
-        const [s, rest] = split(b.title);
         return el("div", { class: "board" },
-          el("div", { class: "size", "aria-hidden": "true" }, s),
-          el("div", {}, el("h3", {}, `${s}" ${rest}`), el("p", {}, b.hint),
+          el("div", { class: "size", "aria-hidden": "true" }, size(b.title)),
+          el("div", {}, el("h3", {}, b.title), el("p", {}, b.hint),
             ...(b.tested === false ? [el("span", { class: "tag" }, "Not yet tested on this board")] : [])));
       }));
       const byCat = new Map();

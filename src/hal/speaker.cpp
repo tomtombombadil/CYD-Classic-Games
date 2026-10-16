@@ -7,7 +7,11 @@
 #include <freertos/semphr.h>
 #include "boards/board_select.h"
 
-#ifdef BOARD_PIN_SPEAKER
+#if defined(BOARD_AUDIO_ES8311)
+
+// speaker_es8311.cpp
+
+#elif defined(BOARD_PIN_SPEAKER)
 
 // The tones are stepped by an esp_timer (its own high-priority task), not by
 // loop(): a slow frame (a big redraw) used to stretch the notes, so the same

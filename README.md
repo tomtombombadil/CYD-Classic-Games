@@ -846,7 +846,8 @@ flash it at address **0x0** with Espressif's Flash Download Tool.
 
 ## Supported boards
 
-Boards are named by screen size, display driver and touch type. Check the
+Boards are named by screen size, display driver and touch type (and the
+chip, when it isn't the plain ESP32). Check the
 text printed on the back of the board. The `TTB-CYD-CG_` prefix marks the
 file as CYD Classic Games.
 
@@ -857,6 +858,12 @@ file as CYD Classic Games.
 | `TTB-CYD-CG_3.2in_ST7789_Resistive.bin` | 3.2" LCD Display, ESP32-32E, 240x320, Resistive Touch | Yes |
 | `TTB-CYD-CG_3.5in_ST7796_Resistive.bin` | 3.5" LCD Display, ESP32-32E, 320x480, Resistive Touch | Yes |
 | `TTB-CYD-CG_4.0in_ST7796_Resistive.bin` | 4.0" LCD Display, ESP32-32E, 320x480, Resistive Touch | Yes |
+| `TTB-CYD-CG_ESP32-S3_4.0in_ST7796_Capacitive.bin` | Freenove ESP32-S3 Display, 4.0 inch, touch (FNK0104S) | Not yet |
+
+The ESP32-S3 board plugs in through the chip's own USB port: no USB driver
+is needed, and if no port appears, hold BOOT while plugging it in. Its
+capacitive touch needs no calibration, and sound plays through its audio
+chip.
 
 Not sure which 2.8" you have? Try ILI9341 first. Wrong colors: see below.
 Garbled or blank screen: install the other 2.8" version.
@@ -880,6 +887,8 @@ dark, and it's remembered.
 On first boot (or when the **BOOT** button is held while powering on), the
 screen shows corner arrows — tap each tip precisely. The calibration is saved
 to flash and reused. To redo it: **Settings → Touch → Recalibrate**.
+Capacitive boards (the ESP32-S3 4.0") need no calibration and have no
+Recalibrate key.
 
 ## If the board crashes or misbehaves
 

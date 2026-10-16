@@ -15,6 +15,9 @@
 //                                           (picks the splash images to build in)
 // Optional: BOARD_PIN_LED_*, BOARD_LED_ACTIVE_LOW, BOARD_PIN_LDR, BOARD_PIN_SPEAKER,
 //           BOARD_PIN_SD_CS/SCK/MISO/MOSI, BOARD_PIN_AUDIO_EN, BOARD_PIN_BATTERY_ADC
+//           BOARD_SD_MMC + BOARD_PIN_SD_CLK/CMD/D0..D3   SD on the SDMMC bus (4-bit)
+//           BOARD_AUDIO_ES8311 + BOARD_PIN_I2S_* + BOARD_I2C_PORT/SDA/SCL
+//                                                   speaker through an ES8311 codec
 //
 // Colors: each board's default inversion is a best guess. If a particular
 // unit shows a negative image or swapped red/blue, fix it on the device
@@ -60,6 +63,14 @@
   #define BOARD_PORTRAIT_W 320
   // Confirmed on hardware with these defaults
   class LGFX : public LGFX_Esp32_32E<lgfx::Panel_ST7796, 320, 480, false, false> {};
+
+// ---- ESP32-S3 boards -----------------------------------------------------------
+#elif defined(CYD_BOARD_S3_40_ST7796_CAP)
+  #include "freenove_s3_display.hpp"
+  #define BOARD_NAME "ESP32-S3 4.0\" ST7796 Capacitive"   // Freenove FNK0104S; not yet tested on hardware
+  #define BOARD_PORTRAIT_W 320
+  // IPS panel: Freenove's setup turns inversion on, BGR order (TFT_eSPI's default)
+  class LGFX : public LGFX_Freenove_S3<lgfx::Panel_ST7796, 320, 480, true, false> {};
 
 #elif defined(CYD_BOARD_NM_CYD_C5)
   #error "NM-CYD-C5 is listed in platformio.ini but its board file is not written yet."

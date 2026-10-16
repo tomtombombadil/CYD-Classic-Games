@@ -51,6 +51,14 @@ never typed (SPEC section 5).
   platformio.ini is the single source of truth.
 - Adding a board = new env with those options + board_select.h entry. Only
   give an env `custom_firmware_name` once its board file exists.
+- Exception (Tom, 2026-10-16): the Freenove FNK0104S is listed as
+  `ESP32-S3 4.0" ST7796 Capacitive (Freenove FNK0104S)` - chip first when
+  it isn't the plain ESP32, the maker's model in parentheses at the end.
+  File `TTB-CYD-CG_ESP32-S3_4.0in_ST7796_Capacitive.bin`. Freenove's README
+  says ST7789; their TFT_eSPI setup, docs table and datasheets say ST7796
+  (verified 2026-10-16). The flasher reads `custom_chip_family` (env or the
+  section it extends; default ESP32) for the manifest's chipFamily and
+  shows titles whole (the size box takes the first `N.N"`).
 
 ## Architecture (inherited from CYD-Sudoku - keep)
 - One PlatformIO env per board; each sets exactly one `CYD_BOARD_*` flag.
@@ -1002,6 +1010,19 @@ never typed (SPEC section 5).
   (`src/boards/esp32_2432s028.hpp`), and "ESP32-32E" display boards 3.2"
   ST7789, 3.5" ST7796, 4.0" ST7796, all resistive
   (`src/boards/esp32_32e_display.hpp`).
+- ESP32-S3 boards (`[esp32_s3]` in platformio.ini: 16 MB flash in DIO mode,
+  `dio_opi` = 8 MB octal PSRAM, `partitions_s3_16mb.csv` = 6 MB app + 2 MB
+  LittleFS, native USB CDC). Freenove FNK0104S
+  (`src/boards/freenove_s3_display.hpp`, untested on hardware): ST7796
+  on SPI2 at 80 MHz (Freenove's setting), invert on, BGR; FT6336U
+  capacitive touch (LovyanGFX Touch_FT5x06, panel pixels, no calibration -
+  `BOARD_TOUCH_RESISTIVE 0` hides Recalibrate); SD on SDMMC 4-bit
+  (`BOARD_SD_MMC`); sound through an ES8311 codec on I2S
+  (`BOARD_AUDIO_ES8311`, `src/hal/speaker_es8311.cpp`: 16 kHz square-wave
+  samples from an audio task, codec set up over the touch's I2C bus with
+  LovyanGFX's i2c functions - never Wire on the same pins), amp enable
+  GPIO 1 low = on. Native USB serial: TX timeout 0 so a computer that
+  isn't reading never stalls the log; the "log" dump waits up to 500 ms.
 - Tom owns and has tested every supported board (the 2.8" ILI9341 and the
   3.5" ST7796 since 2026-10-05). A new board's env gets
   `custom_board_tested = no` until it has been run on the hardware.
