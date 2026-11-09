@@ -1045,8 +1045,14 @@ never typed (SPEC section 5).
   (`quiet_peripherals()` in main.cpp).
 - Speaker: `BOARD_PIN_SPEAKER` 26 on both board families (2.8": straight
   to its amp; ESP32-32E: DAC pin into the amp, enabled by
-  `BOARD_PIN_AUDIO_EN` 4, low = on; the driver turns the amp on only while
-  a sound plays). LEDC square wave. Each note is timed by an esp_timer,
+  `BOARD_PIN_AUDIO_EN` 4, low = on). The 2.8" ILI9341 board's amp also
+  needs GPIO 4 (its red LED pin) low (v0.40.1, from CYD-GoldBoxGameEngine
+  v0.179.2; witnessmenow/ESP32-Cheap-Yellow-Display #372): defined in its
+  own board_select.h branch only - never in the shared 2.8" header, the
+  ST7789 2.8" plays without it (Tom). While the amp is on, that board's
+  red LED glows - expected. The amp takes ~100 ms to wake: the first tone
+  waits 100 ms after switching it on, and it stays on 10 s after the last
+  tone (was off after 60 ms, which clipped short sounds). LEDC square wave. Each note is timed by an esp_timer,
   never by loop() (v0.27.2, Tom: the computer's shells whistled slower
   than his - a heavy redraw stretched loop-timed notes). Animations
   invalidate only the area that changes, so frames stay cheap.

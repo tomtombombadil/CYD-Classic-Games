@@ -22,11 +22,15 @@ namespace {
 constexpr int      kMaxTones = 24;
 constexpr uint8_t  kBits     = 12;           // duty resolution: fine steps at low volume
 constexpr uint32_t kFull     = 1u << kBits;
-constexpr uint32_t kAmpOffMs = 60;           // amp stays on briefly after the last tone
+// The amplifier takes ~100 ms to wake: a tone started at once lost its
+// start. So the first tone waits kAmpWakeMs, and the amp stays on
+// kAmpOffMs after the last tone, so a game's sounds don't each wait.
+constexpr uint32_t kAmpWakeMs = 100;
+constexpr uint32_t kAmpOffMs  = 10000;
 
 SpeakerTone       queue[kMaxTones];
 int               count = 0, pos = 0;
-bool              ready = false, playing = false, amp_on = false;
+bool              ready = false, playing = false, amp_on = false, waking = false;
 uint32_t          duty = 0;
 esp_timer_handle_t timer = nullptr;
 SemaphoreHandle_t  lock = nullptr;
@@ -74,12 +78,16 @@ void stop_locked()
     ledcWrite(BOARD_PIN_SPEAKER, 0);
     if (playing) arm(kAmpOffMs);                         // then the amp goes off
     playing = false;
+    waking = false;
 }
 
 void on_timer(void*)
 {
     xSemaphoreTake(lock, portMAX_DELAY);
-    if (playing) {
+    if (playing && waking) {                             // the amp is awake now
+        waking = false;
+        start_step();
+    } else if (playing) {
         if (++pos < count) start_step();
         else stop_locked();
     } else {
@@ -116,8 +124,16 @@ void speaker_play(const SpeakerTone* tones, int n, uint8_t volume)
     count = n;
     pos = 0;
     playing = true;
-    amp(true);
-    start_step();
+    if (waking) {
+        // the wake timer is running; it starts these tones
+    } else if (!amp_on) {
+        amp(true);
+        waking = true;
+        ledcWrite(BOARD_PIN_SPEAKER, 0);
+        arm(kAmpWakeMs);
+    } else {
+        start_step();
+    }
     xSemaphoreGive(lock);
 }
 

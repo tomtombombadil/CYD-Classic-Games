@@ -30,7 +30,8 @@ constexpr uint32_t kRate      = 16000;
 constexpr int      kBlock     = 128;          // samples per write (8 ms)
 constexpr int      kMaxTones  = 24;
 constexpr int32_t  kFullPeak  = 16000;        // 100 % volume (of 32767)
-constexpr uint32_t kAmpOffMs  = 120;          // > the DMA buffers' 32 ms of sound
+constexpr uint32_t kAmpOffMs  = 10000;        // amp on this long after the last sound
+constexpr uint32_t kAmpWakeMs = 100;          // the amp takes ~100 ms to wake
 constexpr uint8_t  kCodecAddr = 0x18;
 
 SpeakerTone        queue[kMaxTones];
@@ -119,9 +120,10 @@ void audio_task(void*)
 {
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        amp(true);
+        vTaskDelay(pdMS_TO_TICKS(kAmpWakeMs));
         bool more = true;
         while (more) {
-            amp(true);
             while (!play_queue()) {}
             // Let the buffered sound out, then the amplifier goes off -
             // unless another sound starts first.
