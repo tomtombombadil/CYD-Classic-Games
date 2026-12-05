@@ -197,6 +197,7 @@ static size_t load_game(const char* id, uint8_t* buf, size_t cap)
 }
 static void save_game(const char* id, const uint8_t* buf, size_t len) { files[id].assign(buf, buf + len); }
 static void remove_game(const char* id) { files.erase(id); }
+static std::map<std::string, int> stats_appends;              // stats lines written, per game
 
 // Made-up history for the stats screens of the newer games
 static bool other_stats(const char* id, void (*fn)(const char*, void*), void* ctx)
@@ -790,7 +791,7 @@ int main(int argc, char** argv)
     sh.save_game = save_game;
     sh.raw_touch = fake_touch;
     sh.stats_read = stats_read;
-    sh.stats_append = [](const char*, const char*, const char*) { return true; };
+    sh.stats_append = [](const char* id, const char*, const char*) { ++stats_appends[id]; return true; };
     sh.stats_location = fake_location;
     sh.stats_delete_last = [](const char*) { return true; };
     sh.stats_clear = [](const char*) { return true; };
@@ -1656,6 +1657,40 @@ int main(int argc, char** argv)
         for (int t = 0; t < 40; ++t) { run(250); jeoparcyd_preview::robot(); }
         printf("LIVE jeoparcyd reading time %u ms\n", unsigned(jeoparcyd_preview::reading()));
         ui::app_go_home_now();
+    }
+
+    {   // Exit Game (Tom, 2026-12-05): every game ends, closes and leaves no Continue card;
+        // games against others record nothing. A two-player game gets a move first.
+        int bad = 0;
+        for (int gi = 0; gi < games::count(); ++gi) {
+            const games::GameInfo& info = games::get(gi);
+            remove_game(info.id);
+            ui::app_open_game_now(gi);
+            run(300);
+            int mv[512];
+            for (int k = 0; k < 2 && match::human_may_move(); ++k) {
+                const int n = match::legal_moves(mv, 512);
+                if (n <= 0) break;
+                match::human_move(mv[0]);
+                run(3000);
+            }
+            char before[96] = "", after[96] = "";
+            if (info.ops->summary) info.ops->summary(before, sizeof before);
+            const int recs = stats_appends[info.id];
+            ui::app_exit_game();
+            run(100);
+            const bool closed = ui::app_current_game() < 0;
+            const bool cleared = ui::settings().last_game[0] == 0;
+            ui::app_open_game_now(gi);
+            run(300);
+            if (info.ops->summary) info.ops->summary(after, sizeof after);
+            ui::app_go_home_now();
+            const bool ok = closed && cleared && info.ops->quit;
+            if (!ok) ++bad;
+            printf("EXIT %-12s %s%s%s%s recorded %d | %s -> %s\n", info.id, ok ? "ok" : "FAIL", closed ? "" : " (still open)",
+                   cleared ? "" : " (Continue kept)", info.ops->quit ? "" : " (no quit)", stats_appends[info.id] - recs, before, after);
+        }
+        printf("EXIT %s\n", bad ? "FAILED" : "all ok");
     }
 
     {   // Trivial CYD: part-way with a roll to place, a question for a wedge, dark

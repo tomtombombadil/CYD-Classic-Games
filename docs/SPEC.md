@@ -350,7 +350,11 @@ Decided (Tom, 2026-10-02):
 - Names: Light Switch, MasterCYD, SokoCYD, KenCYD, You Sank My CYD!,
   Wheel of CYD, Reversi.
 - Every game menu ends with Exit Menu (bottom left) | Exit Game (bottom
-  right). Title Case menu text. Default palettes follow the splash art.
+  right). Exit Game ends the game (Tom, 2026-12-05): `GameOps::quit`
+  finishes it the way New Game would (one-player: recorded by that game's
+  rule for an unfinished game; against others: never recorded), keeps what
+  outlasts a game (chips, balances, played questions, presets), and the
+  Continue card is cleared; the header's < leaves a game to come back to. Title Case menu text. Default palettes follow the splash art.
 - Order after stage 2: Reversi, Checkers, Chess, then CYD-dle and Yaht-CYD.
 
 Open:

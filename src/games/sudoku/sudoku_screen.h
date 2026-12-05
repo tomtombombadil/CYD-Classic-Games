@@ -17,6 +17,9 @@ void screen_destroy();
 void screen_tick(uint32_t now_ms);
 // Theme changed: rebuild with the new palette.
 void screen_restyle();
+// Exit Game: give up the puzzle in play as New Game does and leave a fresh
+// one (or an ended game, when no puzzle is ready) in the save. No redraw.
+void screen_quit();
 
 // ---- Used by the PC preview to stage screenshots ---------------------------
 void tap_cell(int idx);

@@ -469,6 +469,9 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game in play like New Game (an unfinished game isn't recorded)
+void quit() { if (S) new_game(); }
+
 // Icon: three briefcases, the middle one gold
 void icon_draw_cb(lv_event_t* e)
 {
@@ -505,5 +508,5 @@ void redraw() { update(); }
 
 namespace games {
 extern const GameOps dealcyd_ops;
-const GameOps dealcyd_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps dealcyd_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

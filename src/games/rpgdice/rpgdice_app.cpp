@@ -832,7 +832,7 @@ void menu_cb(lv_event_t* e)
         case kit::kHowToPlay: kit::how_to_play(open_menu); break;
         case kit::kSettings: settings_open(open_menu); break;
         case kit::kExitMenu: close_overlays(); break;
-        case kit::kExitGame: close_overlays(); app_go_home(); break;
+        case kit::kExitGame: close_overlays(); app_exit_game(); break;
     }
 }
 
@@ -892,6 +892,9 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: a dice roller has no game to end - pool, presets and history stay; just save
+void quit() { if (S) save(); }
+
 void icon_draw_cb(lv_event_t* e)
 {
     lv_area_t a;
@@ -916,7 +919,7 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps rpgdice_ops;
-const GameOps rpgdice_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps rpgdice_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games
 
 #ifdef CYD_PREVIEW

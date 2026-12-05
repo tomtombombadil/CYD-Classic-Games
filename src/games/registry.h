@@ -38,6 +38,12 @@ struct GameOps {
     bool (*summary)(char* buf, size_t cap);
     // Draw the picker icon into a size x size area of `parent`.
     void (*icon)(lv_obj_t* parent, int size);
+    // Exit Game (Tom, 2026-12-05): end the game in play, recorded the way
+    // this game's New Game records an unfinished one (a game against
+    // others - computer, pass-and-play - is never recorded as a loss),
+    // keeping what outlasts a game (chips, balances, played questions,
+    // presets). The next open shows a new game. nullptr = nothing to end.
+    void (*quit)() = nullptr;
 };
 
 struct GameInfo {

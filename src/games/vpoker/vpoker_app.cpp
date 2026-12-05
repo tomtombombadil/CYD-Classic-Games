@@ -387,6 +387,24 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: a hand dealt but not drawn is lost (its bet stays taken, recorded as no win);
+// the credits stay, the cards go face down ready for the next deal
+void quit()
+{
+    if (!G) return;
+    kit::flash_stop();
+    if (G->phase == Phase::Dealt) {
+        G->last_rank = Nothing;
+        G->last_win = 0;
+        record();
+    }
+    G->phase = Phase::Ready;
+    G->held = 0;
+    G->last_rank = Nothing;
+    G->last_win = 0;
+    save();
+}
+
 // Icon: a royal flush fanned (A K Q of hearts)
 void icon_draw_cb(lv_event_t* e)
 {
@@ -414,5 +432,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps vpoker_ops;
-const GameOps vpoker_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps vpoker_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

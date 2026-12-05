@@ -418,6 +418,20 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded; a fresh one, same mode and level, waits.
+void quit()
+{
+    if (!S) return;
+    kit::flash_stop();
+    const Mode m = S->mode;
+    const Level l = S->level;
+    const uint8_t h = S->human ^ 1;                       // who starts alternates
+    *S = State{};
+    S->mode = m; S->level = l; S->human = m == Mode::Computer ? h : 0;
+    next_at = now_ms + 600;
+    save();
+}
+
 void icon_draw_cb(lv_event_t* e)
 {
     lv_area_t a;
@@ -444,7 +458,7 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps farkle_ops;
-const GameOps farkle_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps farkle_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games
 
 #ifdef CYD_PREVIEW

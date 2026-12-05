@@ -710,7 +710,8 @@ never typed (SPEC section 5).
   retries every 3 s, logs once, and the status says "Low on memory...".
 - Rules settled in the code review (2026-10-03): Hold'em - an uncalled bet
   handed back is `Seat::returned`, not winnings (Split/"wins" ignore it),
-  and Exit Game mid-hand records nothing (the hand resumes); Solitaire -
+  and leaving with < mid-hand records nothing (the hand resumes); Exit
+  Game folds it (2026-12-05); Solitaire -
   leaving while "Shuffling..." saves a pending flag (bit 1 of next_ok),
   reopening keeps shuffling without re-recording; FreeCell hints move only
   whole runs (no back-and-forth); Video Poker hint holds 4 to a straight
@@ -780,9 +781,18 @@ never typed (SPEC section 5).
   Stats | Settings, opens `kit::how_to_play()`: pages with < > keys, the
   header's < back to the menu), stats, Settings). Its LAST row, pinned to the bottom, is always
   **Exit Menu** (bottom left, primary; closes the menu) | **Exit Game**
-  (bottom right; saves and frees the game, back to the picker) - Tom's
-  rule, use `ui::overlay_exit_row()`. The picker reopens the last game in
-  one tap.
+  (bottom right) - Tom's rule, use `ui::overlay_exit_row()`. Exit Game
+  ENDS the game (Tom, 2026-12-05: it "does not really exit"; the Continue
+  card must go): `ui::app_exit_game()` runs `GameOps::quit` (end the game
+  in play like New Game: a one-player game is recorded by its own rule for
+  an unfinished one, Lost where it counts losses; a game against others -
+  computer, pass-and-play - is never recorded, no loss; keep what outlasts
+  a game: chips, balances, played questions, presets), clears the
+  Continue card (`app_forget_last_game()`), then closes it. A wireless
+  game still asks and forfeits. The header's < keeps the game: it stays
+  as Continue, reopened in one tap. Every new game needs a quit op; the
+  preview's EXIT check opens every game, moves in two-player ones, exits
+  and prints "EXIT <id> ok" (closed, Continue gone, nothing recorded).
 - Title Case for all menu text: button labels, menu titles and headings,
   table headers ("Exit Menu", "Restart This Puzzle", "Pass and Play").
   Status lines and help sentences stay in sentence case. CSV stats files

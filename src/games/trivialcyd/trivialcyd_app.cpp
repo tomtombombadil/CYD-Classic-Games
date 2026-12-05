@@ -701,6 +701,15 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded (no place, no "left part-way") and set
+// up a new one, same level and number of people; played questions stay.
+void quit()
+{
+    if (!S) return;
+    S->recorded = 1;                                      // new_game records nothing then
+    new_game(S->g.level, S->g.people);                    // stops the flash, saves
+}
+
 void icon_draw_cb(lv_event_t* e)
 {
     lv_area_t a;
@@ -743,5 +752,5 @@ void people() { open_people(); }
 
 namespace games {
 extern const GameOps trivialcyd_ops;
-const GameOps trivialcyd_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps trivialcyd_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

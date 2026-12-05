@@ -1132,6 +1132,7 @@ bool summary(char* buf, size_t cap)
 }
 
 void save_now() { save(); }
+void quit() { match::quit(); save(); }    // Exit Game
 
 void icon_draw_cb(lv_event_t* e)
 {
@@ -1167,7 +1168,7 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps sank_ops;
-const GameOps sank_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps sank_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games
 
 #ifdef CYD_PREVIEW

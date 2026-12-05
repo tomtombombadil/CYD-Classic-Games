@@ -412,6 +412,13 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: New Game at the same level (a started code counts as given up, as New Game does)
+void quit()
+{
+    if (!S) return;
+    start_new(S->g.level);      // saves
+}
+
 // Icon: two rows of three big pegs, each with its marks (a dot and a ring)
 void icon_draw_cb(lv_event_t* e)
 {
@@ -445,5 +452,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps mastercyd_ops;
-const GameOps mastercyd_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps mastercyd_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

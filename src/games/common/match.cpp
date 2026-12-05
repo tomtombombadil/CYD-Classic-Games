@@ -21,6 +21,8 @@ using End = net::Link::End;
 
 namespace {
 
+bool exiting = false;          // the menu's Exit Game asked to leave (then Continue is cleared)
+
 Game         G{};
 State        S{};
 bool         attached = false;
@@ -395,8 +397,12 @@ void ask_cb(lv_event_t* e)
 {
     const intptr_t id = reinterpret_cast<intptr_t>(lv_event_get_user_data(e));
     close_overlays();
+    if (id != kLeave) exiting = false;
     switch (id) {
-        case kLeave: forfeit(); break;
+        case kLeave:
+            forfeit();
+            if (exiting) app_forget_last_game();
+            break;
         case kKeepWaiting:
             comm = 2;
             comm_deadline = now_ms + comm_ms();
@@ -607,8 +613,10 @@ void attach(const Game& g)
     attached = true;
     // The header's back arrow leaves the game; in a wireless game that is
     // still going it asks first: leaving forfeits (Tom)
+    exiting = false;
     set_game_back_hook([]() -> bool {
         if (!attached || !wl_going()) return false;
+        exiting = false;
         confirm_leave();
         return true;
     });
@@ -690,6 +698,13 @@ bool take_wireless_start()
 }
 
 void refresh() { update_status(); }
+
+void quit()
+{
+    if (!attached || wl()) return;
+    S.human_moved = 0;                   // never a loss (Tom, 2026-12-05)
+    start_new(S.mode, S.level);
+}
 
 void detach()
 {
@@ -799,7 +814,7 @@ void open_menu()
         // No Forfeit once a game is over (Tom)
         char line[112];
         snprintf(line, sizeof line, "Playing %s. Forfeit Game: a loss for you, a win for %s.", peer(), peer());
-        h.exit_game = confirm_leave;
+        h.exit_game = [] { exiting = true; confirm_leave(); };
         kit::menu_wireless(G.title, line, h, G.options ? "Options" : nullptr);
         return;
     }

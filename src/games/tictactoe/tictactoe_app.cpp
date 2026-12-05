@@ -115,10 +115,11 @@ bool summary(char* buf, size_t cap)
 }
 
 void save_now() { save(); }
+void quit() { match::quit(); save(); }    // Exit Game
 
 } // namespace
 
 namespace games {
 extern const GameOps tictactoe_ops;
-const GameOps tictactoe_ops = {open, close, save_now, tick, restyle, summary, tictactoe_ui::icon};
+const GameOps tictactoe_ops = {open, close, save_now, tick, restyle, summary, tictactoe_ui::icon, quit};
 } // namespace games

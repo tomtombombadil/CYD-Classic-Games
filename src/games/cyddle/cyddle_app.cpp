@@ -382,6 +382,13 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: New Game at the same level (a started word counts as given up, as New Game does)
+void quit()
+{
+    if (!S) return;
+    start_new(S->g.level);      // saves
+}
+
 void icon_draw_cb(lv_event_t* e)
 {
     lv_area_t a;
@@ -419,5 +426,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps cyddle_ops;
-const GameOps cyddle_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps cyddle_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

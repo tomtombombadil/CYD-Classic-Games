@@ -564,6 +564,14 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded (new_game records nothing, and a
+// pending game-over is dropped with the result banner) and start a new one.
+void quit()
+{
+    if (!S) return;
+    new_game();                                           // stops the flash, saves
+}
+
 // Icon: a ring of little squares, one lit, a Gremlin in the middle
 void icon_draw_cb(lv_event_t* e)
 {
@@ -616,5 +624,5 @@ void hold() { cpu_at = now_ms + 600000; cpu_stop_at = now_ms + 600000; }
 
 namespace games {
 extern const GameOps presscyd_ops;
-const GameOps presscyd_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps presscyd_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

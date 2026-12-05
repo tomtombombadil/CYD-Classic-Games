@@ -461,6 +461,9 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game in play (unfinished games aren't recorded); a fresh one is saved
+void quit() { if (S) new_game(); }
+
 void icon_draw_cb(lv_event_t* e)
 {
     lv_area_t a;
@@ -486,5 +489,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps yahtcyd_ops;
-const GameOps yahtcyd_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps yahtcyd_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

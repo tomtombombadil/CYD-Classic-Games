@@ -698,6 +698,7 @@ bool summary(char* buf, size_t cap)
 }
 
 void save_now() { save(); }
+void quit() { match::quit(); save(); }    // Exit Game
 
 void icon_draw_cb(lv_event_t* e)
 {
@@ -740,5 +741,5 @@ void pieces() { open_pieces(); }
 
 namespace games {
 extern const GameOps strategygo_ops;
-const GameOps strategygo_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps strategygo_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

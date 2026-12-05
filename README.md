@@ -178,7 +178,11 @@ starts). Tap anywhere to go on to the game picker.
 - **Gear** (top right): Settings - and in a game, the game's menu (New
   Game, Restart, How To Play, Stats, Settings...). Every game's menu ends
   with **Exit Menu** (bottom left, back to the game) and **Exit Game**
-  (bottom right, saves the game and comes back here).
+  (bottom right: ends the game and comes back here - next time it starts
+  a new one; a game against others is never counted as a loss, a
+  one-player game counts the way its New Game would). To put a game down
+  and come back to it later, use the header's **<** instead: it stays at
+  the top of the list as **Continue**.
 
 Every game has **How To Play** in its menu: a few short pages on the
 idea, the rules and how its screen works. Every game saves itself and

@@ -402,6 +402,14 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: ends the deal in play like New Game (an unfinished deal counts as Lost)
+void quit()
+{
+    if (!S) return;
+    deal(false);
+    save();
+}
+
 // Icon: four cards, one sitting in a free cell
 void icon_draw_cb(lv_event_t* e)
 {
@@ -428,5 +436,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps freecell_ops;
-const GameOps freecell_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps freecell_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

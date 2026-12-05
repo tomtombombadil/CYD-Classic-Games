@@ -724,11 +724,11 @@ void close()
 {
     if (!S) return;
     ai_stop();
-    searching = shuffling = false;
     stop_finish();
     cards::celebrate_stop();
     kit::flash_stop();
-    save();
+    save();                                    // before clearing `shuffling`: it saves the pending flag
+    searching = shuffling = false;
     bar = kit::TopBar{};
     table = undo_k = hint_k = again_k = nullptr;
     delete S;
@@ -765,6 +765,15 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: ends the deal in play like New Game (an unfinished deal counts as Lost,
+// Vegas dollars stay banked); the next deal is dealt now or, while "Shuffling...", on open
+void quit()
+{
+    if (!S) return;
+    deal(false);
+    save();
+}
+
 // Icon: a short fanned column of cards on the felt
 void icon_draw_cb(lv_event_t* e)
 {
@@ -791,5 +800,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps solitaire_ops;
-const GameOps solitaire_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps solitaire_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

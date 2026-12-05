@@ -416,6 +416,13 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: New Game (recorded only if it reached 2048, as New Game does)
+void quit()
+{
+    if (!S) return;
+    new_game();                 // saves
+}
+
 // Icon: four big tiles, 2 4 / 8 16, on the board color
 void icon_draw_cb(lv_event_t* e)
 {
@@ -444,5 +451,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps twenty48_ops;
-const GameOps twenty48_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps twenty48_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

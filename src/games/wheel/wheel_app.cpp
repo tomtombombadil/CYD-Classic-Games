@@ -1003,6 +1003,19 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded (no loss) and deal a new one, same mode
+// and level; the played-puzzle bits stay.
+void quit()
+{
+    if (!S) return;
+    S->recorded = 1;                                      // new_game records nothing then
+    pending_call = false;
+    spin_by = -1;
+    guess_n = 0;
+    guess[0] = 0;
+    new_game(S->mode, S->level);                          // stops the flash and the spin, saves
+}
+
 void icon_draw_cb(lv_event_t* e)
 {
     lv_area_t a;
@@ -1050,7 +1063,7 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps wheel_ops;
-const GameOps wheel_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps wheel_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games
 
 #ifdef CYD_PREVIEW

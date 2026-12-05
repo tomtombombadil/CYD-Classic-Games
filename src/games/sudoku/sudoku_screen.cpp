@@ -262,22 +262,31 @@ bool game_in_progress()
     return G->active() && !G->solved() && !G->replay() && (G->can_undo() || G->elapsed_s() >= 30);
 }
 
+// Leaving an unfinished puzzle that was actually played counts as giving up
+void record_gave_up()
+{
+    if (!game_in_progress()) return;
+    stats::Record r;
+    r.difficulty = static_cast<uint8_t>(G->difficulty());
+    r.result = stats::Result::GaveUp;
+    r.seconds = G->elapsed_s();
+    r.hints = static_cast<uint8_t>(G->hints_used());
+    sudoku_app::record_stat(r);
+}
+
+// A ready-made puzzle from the stock (instant); false if none is ready
+bool start_ready(sudoku::Difficulty d)
+{
+    static sudoku::Grid puzzle, solution;
+    if (!sudoku_stock_take(d, puzzle, solution)) return false;
+    G->start_with(d, puzzle, solution);
+    return true;
+}
+
 void start_new(sudoku::Difficulty d)
 {
-    // Leaving an unfinished puzzle that was actually played counts as giving up
-    if (game_in_progress()) {
-        stats::Record r;
-        r.difficulty = static_cast<uint8_t>(G->difficulty());
-        r.result = stats::Result::GaveUp;
-        r.seconds = G->elapsed_s();
-        r.hints = static_cast<uint8_t>(G->hints_used());
-        sudoku_app::record_stat(r);
-    }
-
-    static sudoku::Grid puzzle, solution;
-    if (sudoku_stock_take(d, puzzle, solution)) {
-        G->start_with(d, puzzle, solution);           // ready-made: instant
-    } else {
+    record_gave_up();
+    if (!start_ready(d)) {
         // None ready: make one now. Hard/Expert can take a few seconds on
         // the ESP32, so say so before the work starts.
         overlay_begin("New game");
@@ -328,7 +337,7 @@ void menu_cb(lv_event_t* e)
         case kHowToPlay:  kit::how_to_play(back_to_menu); break;
         case kExitMenu:   close_overlays(); update(); break;
         case kStats:      open_stats(); break;
-        case kExitGame:   app_go_home(); break;
+        case kExitGame:   app_exit_game(); break;
     }
 }
 
@@ -475,6 +484,19 @@ void screen_destroy()
     lv_obj_clean(lv_screen_active());
     forget_widgets();
     G = nullptr;
+}
+
+void screen_quit()
+{
+    if (!G) return;
+    stop_flash();
+    record_gave_up();                           // as New Game does
+    // A ready puzzle at the same level takes its place; with none ready the
+    // game is ended instead (making one here could take seconds) and the next
+    // open starts one at this level
+    if (!start_ready(G->difficulty())) G->end();
+    sudoku_app::save(*G);
+    dirty = false;
 }
 
 void screen_restyle()

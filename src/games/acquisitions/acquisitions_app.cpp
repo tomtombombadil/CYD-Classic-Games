@@ -901,6 +901,16 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded (no place, no "left part-way") and deal
+// a new one at the same level.
+void quit()
+{
+    if (!S) return;
+    S->recorded = 1;                                      // new_game records nothing then
+    page = Page::None;
+    new_game(S->level);                                   // saves
+}
+
 // Icon: a few hotel tiles in three chains, like a corner of the board
 void icon_draw_cb(lv_event_t* e)
 {
@@ -956,5 +966,5 @@ void stocks() { open_stocks(); }
 
 namespace games {
 extern const GameOps acquisitions_ops;
-const GameOps acquisitions_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps acquisitions_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

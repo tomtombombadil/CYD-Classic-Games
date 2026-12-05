@@ -95,7 +95,10 @@ inline bool  right_handed() { return !settings().left_handed; }
 // Switching (deferred to the next LVGL cycle, so these are safe to call
 // from a click handler of an object they delete).
 void app_open_game(int index);                 // registry index
-void app_go_home();                            // close the open game -> picker
+void app_go_home();                            // close the open game -> picker (it stays as Continue)
+void app_exit_game();                          // Exit Game: end the open game (GameOps::quit), close it,
+                                               // and clear the picker's Continue card
+void app_forget_last_game();                   // clear the Continue card
 int  app_current_game();                       // registry index, -1 = picker
 
 void app_save_current();                       // save the open game now

@@ -805,6 +805,15 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded (no place, no "left part-way") and set
+// up a new board at the same level; the played-question bits stay.
+void quit()
+{
+    if (!S) return;
+    S->recorded = 1;                                      // new_game records nothing then
+    new_game(S->g.level);                                 // stops the flash, saves
+}
+
 // Icon: a little board of blue value tiles, one gold
 void icon_draw_cb(lv_event_t* e)
 {
@@ -878,5 +887,5 @@ void final_clue() { final_step = 1; update(); }
 
 namespace games {
 extern const GameOps jeoparcyd_ops;
-const GameOps jeoparcyd_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps jeoparcyd_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

@@ -308,6 +308,18 @@ void game_back()
     app_go_home();
 }
 
+void exit_async(void*)
+{
+    if (current >= 0) {
+        const games::GameOps* ops = games::get(current).ops;
+        close_overlays();
+        log_event("Exit %s", games::get(current).id);
+        if (ops && ops->quit) ops->quit();
+    }
+    app_forget_last_game();
+    app_go_home_now();
+}
+
 void open_async(void* p) { app_open_game_now(static_cast<int>(reinterpret_cast<intptr_t>(p))); }
 void home_async(void*)   { app_go_home_now(); }
 
@@ -379,6 +391,15 @@ void app_open_game(int index)
 }
 
 void app_go_home() { lv_async_call(home_async, nullptr); }
+
+void app_exit_game() { lv_async_call(exit_async, nullptr); }
+
+void app_forget_last_game()
+{
+    if (!S.last_game[0]) return;
+    S.last_game[0] = 0;
+    save_settings();
+}
 
 int app_current_game() { return current; }
 

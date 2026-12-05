@@ -524,6 +524,9 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game in play like New Game (left part-way = walked away); played questions kept
+void quit() { if (S) { new_game(); step_at = 0; } }
+
 // Icon: a gold coin with a dollar sign over the four answer bars
 void icon_draw_cb(lv_event_t* e)
 {
@@ -570,5 +573,5 @@ void ladder() { open_ladder(); }
 
 namespace games {
 extern const GameOps whowants_ops;
-const GameOps whowants_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps whowants_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

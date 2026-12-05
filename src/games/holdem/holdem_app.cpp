@@ -558,6 +558,34 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: a hand in play is folded (as the Fold key; an all-in hand is
+// played out - nothing left to decide) and the computers finish it at once;
+// the hand is recorded as usual and the chips carry on to the next hand.
+void quit()
+{
+    if (!S) return;
+    stop_thinking();
+    Game& g = S->g;
+    if (!g.hand_over()) {
+        Seat& you = g.seat[0];
+        if (!you.folded && !you.all_in) {                 // fold, even out of turn
+            you.folded = true;
+            you.acted = true;
+            you.last = Act::Fold;
+        }
+        Rng rng(shell().random_seed ? shell().random_seed() : now_ms * 2654435761u);
+        for (int n = 0; n < 200 && !g.hand_over(); ++n) {
+            if (g.in_hand() <= 1) { g.finish(); break; }
+            if (g.to_act == 0 || g.seat[g.to_act].folded || g.seat[g.to_act].all_in) g.act({Act::Fold, 0});   // passes the turn on
+            else g.act(g.decide(rng));
+        }
+        if (!g.hand_over()) g.finish();
+    }
+    record_hand();                                        // Folded (or the all-in's result)
+    next_at = now_ms + 500;
+    save();
+}
+
 // Icon: a pocket pair of Aces
 void icon_draw_cb(lv_event_t* e)
 {
@@ -583,7 +611,7 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps holdem_ops;
-const GameOps holdem_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps holdem_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games
 
 #ifdef CYD_PREVIEW

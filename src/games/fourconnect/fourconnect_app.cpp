@@ -114,10 +114,11 @@ bool summary(char* buf, size_t cap)
 }
 
 void save_now() { save(); }
+void quit() { match::quit(); save(); }    // Exit Game
 
 } // namespace
 
 namespace games {
 extern const GameOps fourconnect_ops;
-const GameOps fourconnect_ops = {open, close, save_now, tick, restyle, summary, fourconnect_ui::icon};
+const GameOps fourconnect_ops = {open, close, save_now, tick, restyle, summary, fourconnect_ui::icon, quit};
 } // namespace games

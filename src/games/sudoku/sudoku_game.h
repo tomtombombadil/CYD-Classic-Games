@@ -26,6 +26,9 @@ public:
     // Start from a puzzle made elsewhere (e.g. the background puzzle stock)
     void start_with(Difficulty d, const sudoku::Grid& puzzle, const sudoku::Grid& solution);
     void restart();                       // clear all entries, keep the puzzle (see .cpp)
+    // Exit Game with no ready puzzle: no longer in play (saved that way, the
+    // next open starts a new puzzle at this difficulty)
+    void end()                            { active_ = false; }
     bool replay() const { return replay_; }   // a solved puzzle restarted: not recorded again
 
     // ---- Queries -----------------------------------------------------------

@@ -498,6 +498,34 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: a hand in play is lost (its bets stay taken, each hand recorded as Lose),
+// a round being revealed is recorded as it stands; the chips stay, the table is cleared for a bet
+void quit()
+{
+    if (!S) return;
+    if (reveal_timer) { lv_timer_delete(reveal_timer); reveal_timer = nullptr; }
+    Game& g = S->g;
+    if (g.phase == Phase::Playing) {
+        g.net = 0;
+        for (int i = 0; i < g.hands; ++i) { g.result[i] = Result::Lose; g.net -= g.hand[i].bet; }
+        g.phase = Phase::Done;
+        if (g.bet > g.chips) g.bet = g.chips >= kMinBet ? g.chips : g.bet;
+        S->recorded = 0;
+    }
+    record_round();
+    g.hand[0] = Hand{};
+    g.hand[1] = Hand{};
+    g.dealer = Hand{};
+    g.hands = 1;
+    g.active = 0;
+    g.result[0] = g.result[1] = Result::None;
+    g.net = 0;
+    g.phase = Phase::Betting;
+    S->recorded = 1;
+    dealer_shown = 0;
+    save();
+}
+
 // Icon: an Ace and a King, fanned
 void icon_draw_cb(lv_event_t* e)
 {
@@ -523,5 +551,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps blackjack_ops;
-const GameOps blackjack_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps blackjack_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

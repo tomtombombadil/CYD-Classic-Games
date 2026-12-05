@@ -842,6 +842,17 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: end the game unrecorded (no place, no "left part-way") and set
+// up a new one, same level and number of people.
+void quit()
+{
+    if (!S) return;
+    S->recorded = 1;                                      // new_game records nothing then
+    waiting = false;
+    roll_shown = false;
+    new_game(S->level, S->people);                        // stops the flash and the banner, saves
+}
+
 // Icon: a sea hex with a palm island, a boat and a fin
 void icon_draw_cb(lv_event_t* e)
 {
@@ -890,5 +901,5 @@ void show_banner(bool on) { banner = on; update(); }
 
 namespace games {
 extern const GameOps escape_ops;
-const GameOps escape_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps escape_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

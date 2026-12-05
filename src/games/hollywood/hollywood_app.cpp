@@ -429,6 +429,7 @@ bool summary(char* buf, size_t cap)
 }
 
 void save_now() { save(); }
+void quit() { match::quit(); save(); }    // Exit Game
 
 void icon_draw_cb(lv_event_t* e)
 {
@@ -466,5 +467,5 @@ void reveal(bool on) { revealing = on; hold_until = on ? now_ms + 600000 : 0; sy
 
 namespace games {
 extern const GameOps hollywood_ops;
-const GameOps hollywood_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps hollywood_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

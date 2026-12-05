@@ -351,6 +351,14 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: ends the deal in play like New Game (an unfinished deal counts as Lost)
+void quit()
+{
+    if (!S) return;
+    deal(false);
+    save();
+}
+
 // Icon: a run 5-6-7 fanned onto the waste
 void icon_draw_cb(lv_event_t* e)
 {
@@ -377,5 +385,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps golf_ops;
-const GameOps golf_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps golf_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

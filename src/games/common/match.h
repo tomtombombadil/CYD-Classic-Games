@@ -79,6 +79,10 @@ void attach(const Game& g);
 void build_chrome(int* top, int* bottom);
 void detach();                     // leaving or restyling: stop the computer, forget widgets
 void closed();                     // the game closed (after its last save): pause a wireless game
+// Exit Game: a vs-computer or pass-and-play game in play ends unrecorded
+// (Tom, 2026-12-05: no loss) and a new one waits; a wireless game is left
+// to closed() (a finished one says Goodbye). The caller saves after.
+void quit();
 
 // The player tapped a legal move on the board. Ignored unless a human may move.
 void human_move(int move);

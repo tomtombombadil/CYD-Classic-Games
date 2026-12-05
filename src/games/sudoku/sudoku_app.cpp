@@ -52,12 +52,20 @@ void open()
         ui::app_go_home();
         return;
     }
+    sudoku_stock_begin();
     if (!load_into(*game, buf, buf_cap)) {
-        sudoku::Rng rng(ui::shell().random_seed ? ui::shell().random_seed() : 1);
-        game->start(sudoku::Difficulty::Easy, rng);
+        // No save: Easy. A game ended by Exit Game (loaded, not active) keeps
+        // its level. A ready puzzle if there is one, as New Game does.
+        const sudoku::Difficulty d = game->difficulty();
+        sudoku::Grid puzzle, solution;
+        if (sudoku_stock_take(d, puzzle, solution)) {
+            game->start_with(d, puzzle, solution);
+        } else {
+            sudoku::Rng rng(ui::shell().random_seed ? ui::shell().random_seed() : 1);
+            game->start(d, rng);
+        }
         save(*game);
     }
-    sudoku_stock_begin();
     sudoku_ui::screen_create(*game);
 }
 
@@ -82,6 +90,9 @@ void tick(uint32_t now_ms)
 }
 
 void restyle() { sudoku_ui::screen_restyle(); }
+
+// Exit Game: the puzzle in play counts as given up (as New Game does); the next open is a new one
+void quit() { sudoku_ui::screen_quit(); }
 
 void describe(const sudoku::Game& g, char* out, size_t cap)
 {
@@ -201,6 +212,6 @@ namespace games {
 extern const GameOps sudoku_ops;
 const GameOps sudoku_ops = {
     sudoku_app::open, sudoku_app::close, sudoku_app::save_now, sudoku_app::tick,
-    sudoku_app::restyle, sudoku_app::summary, sudoku_app::icon,
+    sudoku_app::restyle, sudoku_app::summary, sudoku_app::icon, sudoku_app::quit,
 };
 } // namespace games

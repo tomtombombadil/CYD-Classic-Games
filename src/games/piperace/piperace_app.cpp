@@ -546,6 +546,13 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: New Game (a game past level 1 is recorded, as New Game does)
+void quit()
+{
+    if (!S) return;
+    new_game();                 // saves
+}
+
 // Icon: a bend, a straight and a cross with water running through
 void icon_draw_cb(lv_event_t* e)
 {
@@ -581,5 +588,5 @@ void redraw() { update_status(); if (area) lv_obj_invalidate(area); }
 
 namespace games {
 extern const GameOps piperace_ops;
-const GameOps piperace_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps piperace_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games

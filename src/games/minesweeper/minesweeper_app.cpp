@@ -439,6 +439,14 @@ bool summary(char* buf, size_t cap)
 
 void save_now() { save(); }
 
+// Exit Game: New Game at the same level (a started board counts as given up, as New Game does)
+void quit()
+{
+    if (!G) return;
+    start_new(G->b.level);
+    save();
+}
+
 // Icon: a 3x3 corner of a board - numbers, a flag and hidden cells
 void icon_draw_cb(lv_event_t* e)
 {
@@ -479,5 +487,5 @@ void icon(lv_obj_t* parent, int size)
 
 namespace games {
 extern const GameOps minesweeper_ops;
-const GameOps minesweeper_ops = {open, close, save_now, tick, restyle, summary, icon};
+const GameOps minesweeper_ops = {open, close, save_now, tick, restyle, summary, icon, quit};
 } // namespace games
