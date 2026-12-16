@@ -6,7 +6,9 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 using games::kHelpWireless;
+using games::kHelpWirelessSticky;
 
 const HelpPage kPages[] = {
     {"Playing",
@@ -19,8 +21,8 @@ const HelpPage kPages[] = {
     {"The Computer",
         "Easy looks 2 moves ahead. Medium looks 3, thinking up to 2 seconds. Hard looks up to 6, thinking up to 6 seconds a move.\n"
         "The screen stays usable while it thinks. Against the computer you and it take turns playing White."},
-    {"New Games", kHelpTwoPlayer},
-    {"Wireless", kHelpWireless},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
+    {"Wireless", kHelpWireless, nullptr, kHelpWirelessSticky},
 };
 
 } // namespace

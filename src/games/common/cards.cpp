@@ -483,6 +483,8 @@ void show_press_cb(lv_event_t*)
 void celebrate(const Launch* list, int n, int cw, int ch, void (*done)())
 {
     celebrate_stop();
+    // E-paper: the bouncing cards would show as a few stray frames
+    if (ui::epaper()) { if (done) done(); return; }
     show = new (std::nothrow) Show();
     if (!show) { if (done) done(); return; }
     show->list = new (std::nothrow) Launch[n > 0 ? n : 1];

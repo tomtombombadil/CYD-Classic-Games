@@ -271,6 +271,9 @@ void do_spin()
     const float dist = target - rot_from;
     float ms = dist * fr / (kMaxStep * kPathPerTop);
     spin_ms = uint32_t(ms < 3500 ? 3500 : ms > 7000 ? 7000 : ms);
+    // E-paper: the turning wheel can't be shown; it lands at once and
+    // holds there (kHoldMs) so the result is seen
+    if (epaper()) spin_ms = 1;
     rot_to = target;
     anim_start = now_ms;
     ui_mode = Ui::Spinning;
@@ -931,7 +934,7 @@ void menu_back() { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_two_player("Wheel of CYD", h);
+    kit::menu_two_player(games::title_of(kId), h);
 }
 
 // ---- Registry entry --------------------------------------------------------------------------

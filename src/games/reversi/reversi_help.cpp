@@ -6,7 +6,9 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 using games::kHelpWireless;
+using games::kHelpWirelessSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -18,8 +20,8 @@ const HelpPage kPages[] = {
         "The top bar counts both sides' discs."},
     {"The Computer",
         "Easy looks 2 moves ahead, Medium 4, Hard 6. Hard also plays the last 10 empty squares perfectly."},
-    {"New Games", kHelpTwoPlayer},
-    {"Wireless", kHelpWireless},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
+    {"Wireless", kHelpWireless, nullptr, kHelpWirelessSticky},
 };
 
 } // namespace

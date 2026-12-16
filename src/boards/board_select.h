@@ -18,6 +18,10 @@
 //           BOARD_SD_MMC + BOARD_PIN_SD_CLK/CMD/D0..D3   SD on the SDMMC bus (4-bit)
 //           BOARD_AUDIO_ES8311 + BOARD_PIN_I2S_* + BOARD_I2C_PORT/SDA/SCL
 //                                                   speaker through an ES8311 codec
+//           BOARD_EPAPER                            1 = e-paper: black and white, slow
+//                                                   refresh, no backlight (default 0)
+//           BOARD_SD_SHARED_SPI                     SD on the panel's SPI bus (ESP-IDF sdspi)
+//           BOARD_STICKY_NAMES                      1 = "Sticky" game names (default 0)
 //
 // Colors: each board's default inversion is a best guess. If a particular
 // unit shows a negative image or swapped red/blue, fix it on the device
@@ -76,9 +80,22 @@
   // IPS panel: Freenove's setup turns inversion on, BGR order (TFT_eSPI's default)
   class LGFX : public LGFX_Freenove_S3<lgfx::Panel_ST7796, 320, 480, true, false> {};
 
+// ---- E-paper boards ------------------------------------------------------------
+#elif defined(CYD_BOARD_S3_397_EPAPER_CAP)
+  #include "reterminal_sticky.hpp"
+  #define BOARD_NAME "ESP32-S3 3.97\" E-Paper Capacitive"   // Seeed reTerminal Sticky; not yet tested on hardware
+  #define BOARD_PORTRAIT_W 240
+
 #elif defined(CYD_BOARD_NM_CYD_C5)
   #error "NM-CYD-C5 is listed in platformio.ini but its board file is not written yet."
 
 #else
   #error "No CYD_BOARD_* flag set. Build one of the [env:...] targets in platformio.ini."
+#endif
+
+#ifndef BOARD_EPAPER
+#define BOARD_EPAPER 0
+#endif
+#ifndef BOARD_STICKY_NAMES
+#define BOARD_STICKY_NAMES 0
 #endif

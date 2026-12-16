@@ -1,0 +1,20 @@
+// Names on the Seeed reTerminal Sticky (Tom, 2026-12-16): its build says
+// "Sticky" where the CYD build says "CYD". One line per game that differs:
+// STICKY(id, "Title", "blurb" or nullptr = games.def's blurb).
+// Only titles and blurbs change - ids, saves, stats files and wireless keys
+// stay the same on every board. games::set_sticky_names() applies it.
+STICKY(mastercyd, "MasterSticky", nullptr)
+STICKY(cyddle, "Word Sticky", nullptr)
+STICKY(sank, "You Sank My Sticky!", nullptr)
+STICKY(escape, "Escape from AtlanSticky", nullptr)
+STICKY(sorrycyd, "Sorry-Sticky!", nullptr)
+STICKY(whowants, "Who Wants To Be A Sticky?", nullptr)
+STICKY(jeoparcyd, "Leopardy", nullptr)
+STICKY(hollywood, "Hollywood Stickies", nullptr)
+STICKY(trivialcyd, "Sticky Trivia", nullptr)
+STICKY(dealcyd, "Deal or No Sticky", nullptr)
+STICKY(presscyd, "Press Your Sticky", nullptr)
+STICKY(cardsharks, "Card Sharks Sticky", nullptr)
+STICKY(wheel, "Wheel of Sticky", nullptr)
+STICKY(yahtcyd, "Yaht-Sticky", "Five dice, three rolls, thirteen boxes; chase the upper bonus and Yaht-Stickies")
+STICKY(chess, "Chess", "Full rules; tap a piece to see its moves, then tap its square; play another board nearby")

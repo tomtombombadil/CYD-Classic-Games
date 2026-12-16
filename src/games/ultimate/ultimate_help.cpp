@@ -6,7 +6,9 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 using games::kHelpWireless;
+using games::kHelpWirelessSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -20,8 +22,8 @@ const HelpPage kPages[] = {
         "A won board shows a big X or O; a full board with no winner turns grey and counts for nobody. All boards done with no three in a row is a draw.\n"
         "The last mark has a gold square.\n"
         "Computer: Easy looks 2 moves ahead, Medium 4, Hard thinks about a second."},
-    {"New Games", kHelpTwoPlayer},
-    {"Wireless", kHelpWireless},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
+    {"Wireless", kHelpWireless, nullptr, kHelpWirelessSticky},
 };
 
 } // namespace

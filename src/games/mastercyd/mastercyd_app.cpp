@@ -107,6 +107,16 @@ void peg(lv_layer_t* layer, int cx, int cy, int d, uint8_t c, lv_color_t bg)
     if (c == kEmpty) { circle(layer, cx, cy, d / 3 > 4 ? d / 3 : 4, P.key_border); return; }
     circle(layer, cx, cy, d, P.key_border);
     circle(layer, cx, cy, d - 2, peg_color(c));
+    // E-paper: six colors don't fit in four greys - each peg carries its
+    // number too (1 red ... 6 black)
+    if (epaper() && d >= 12) {
+        // on a white middle, so the number reads on every grey
+        const char s[2] = {char('1' + c), 0};
+        const int m = d * 2 / 3;
+        if (c != 4) circle(layer, cx, cy, m, P.cell);
+        const lv_font_t* f = m >= 18 ? &lv_font_montserrat_14 : m >= 12 ? &lv_font_montserrat_12 : &lv_font_montserrat_10;
+        kit::text(layer, s, f, P.ink, cx - d / 2, cy - d / 2, d, d);
+    }
     (void)bg;
 }
 
@@ -360,7 +370,7 @@ void menu_back()       { update_status(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, menu_stats, menu_back, open_menu};
-    kit::menu_solo("MasterCYD", kLevels, h, false);
+    kit::menu_solo(games::title_of(kId), kLevels, h, false);
 }
 
 // ---- Registry entry ------------------------------------------------------------------------------

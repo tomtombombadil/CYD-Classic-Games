@@ -447,7 +447,7 @@ void menu_back() { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_solo("Who Wants To Be A CYD?", nullptr, h, false, "Money Ladder");
+    kit::menu_solo(games::title_of(kId), nullptr, h, false, "Money Ladder");
 }
 
 // ---- Registry entry ---------------------------------------------------------------------------

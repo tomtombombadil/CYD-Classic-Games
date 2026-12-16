@@ -269,15 +269,20 @@ void display_page()
 {
     volume_label = volume_slider = nullptr;
     overlay_begin("Display");
-    lv_point_t sz;
-    lv_text_get_size(&sz, "Brightness", menu_font(), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
-    slider_row("Brightness", sz.x, kMinBrightness, 255, settings().brightness, brightness_cb, nullptr);
+    // E-paper boards have no light and no colors: no Brightness, no Swap Red/Blue
+    if (shell().set_brightness) {
+        lv_point_t sz;
+        lv_text_get_size(&sz, "Brightness", menu_font(), 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+        slider_row("Brightness", sz.x, kMinBrightness, 255, settings().brightness, brightness_cb, nullptr);
+    }
     overlay_button(overlay(), "Invert Colors", action_cb, kInvert);
-    overlay_button(overlay(), "Swap Red/Blue", action_cb, kSwapRb);
+    if (shell().toggle_swap_rb) overlay_button(overlay(), "Swap Red/Blue", action_cb, kSwapRb);
     // A toggle, lit while the screen is turned: the USB cord can leave either end
     toggle_key("Rotate 180", kFlip, settings().flip);
     overlay_button(overlay(), "Themes", action_cb, kTheme);
-    overlay_text("Invert Colors and Swap Red/Blue fix panels that show colors wrong.", true);
+    overlay_text(shell().toggle_swap_rb
+                     ? "Invert Colors and Swap Red/Blue fix panels that show colors wrong."
+                     : "Invert Colors shows white on black.", true);
     overlay_back(action_cb, kPageBack);
 }
 

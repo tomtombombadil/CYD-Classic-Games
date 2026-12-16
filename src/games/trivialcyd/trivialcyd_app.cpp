@@ -72,7 +72,8 @@ const char* name(int p) { return pnp() ? kPlayerColors[p] : kCpuNames[p]; }
 lv_color_t player_color(int p)
 {
     const Palette& P = pal();
-    const lv_color_t c[kMaxPlayers] = {P.piece_a, P.frame, P.piece_b, P.win};
+    // E-paper: green would match blue (both black); it is white instead
+    const lv_color_t c[kMaxPlayers] = {P.piece_a, P.frame, P.piece_b, epaper() ? P.stone_light : P.win};
     return c[p & 3];
 }
 
@@ -624,7 +625,7 @@ void menu_back() { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_solo("Trivial CYD", kLevels, h, false, "Pass and Play");
+    kit::menu_solo(games::title_of(kId), kLevels, h, false, "Pass and Play");
 }
 
 // ---- Registry entry ---------------------------------------------------------------------------

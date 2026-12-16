@@ -6,7 +6,9 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 using games::kHelpWireless;
+using games::kHelpWirelessSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -23,8 +25,8 @@ const HelpPage kPages[] = {
         "Easy fires at random, and after a hit tries the squares around it.\n"
         "Medium fires on a spaced pattern and follows a line of hits.\n"
         "Hard works out every way the ships left could lie and fires where most of them cross."},
-    {"New Games", kHelpTwoPlayer},
-    {"Wireless", kHelpWireless},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
+    {"Wireless", kHelpWireless, nullptr, kHelpWirelessSticky},
 };
 
 } // namespace

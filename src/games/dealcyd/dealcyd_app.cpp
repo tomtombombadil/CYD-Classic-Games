@@ -416,7 +416,7 @@ void menu_back()       { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_solo("Deal or No CYD", nullptr, h, false);
+    kit::menu_solo(games::title_of(kId), nullptr, h, false);
 }
 
 // ---- Registry entry -----------------------------------------------------------------------

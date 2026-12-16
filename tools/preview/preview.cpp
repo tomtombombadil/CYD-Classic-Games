@@ -770,7 +770,10 @@ static int agent_main(int argc, char** argv)
 int main(int argc, char** argv)
 {
     if (argc > 1 && strcmp(argv[1], "--agent") == 0) return agent_main(argc, argv);
-    if (argc < 4) { fprintf(stderr, "usage: preview <w> <h> <out prefix>\n"); return 2; }
+    if (argc < 4) { fprintf(stderr, "usage: preview <w> <h> <out prefix> [epaper]\n"); return 2; }
+    // "epaper": stage it as an e-paper board (the Sticky: 240 400 epaper) -
+    // grey themes, no moving shows, minute clocks, Sticky game names
+    const bool epaper = argc > 4 && strcmp(argv[4], "epaper") == 0;
     W = atoi(argv[1]); H = atoi(argv[2]);
     const std::string out = argv[3];
     lv_init();
@@ -808,6 +811,17 @@ int main(int argc, char** argv)
     sh.firmware_version = "v0.9.0";
     sh.firmware_build = "1a2b3c4";
     sh.board_name = W == 240 ? "3.2\" ST7789 Resistive" : "4.0\" ST7796 Resistive";
+    if (epaper) {
+        sh.board_name = "ESP32-S3 3.97\" E-Paper Capacitive";
+        sh.epaper = true;
+        sh.sticky_names = true;     // the Sticky's game names
+        sh.set_brightness = nullptr;
+        sh.toggle_swap_rb = nullptr;
+        sh.board_info = [](char* out, size_t cap) {
+            snprintf(out, cap, "Display: SSD1677 e-paper\nBattery: 87 %%, 4.02 V, -35 mA\nPower: battery\n"
+                               "Room: 21.4 C, 41 %% humidity\nClock: 2026-12-16 14:52:07\nTilt: x 0.02  y -0.98  z 0.10 g");
+        };
+    }
 
     static ui::CustomThemes themes;      // slot 0: a green/brown custom theme
     {

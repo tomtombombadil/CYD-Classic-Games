@@ -11,6 +11,12 @@ const HelpPage kPages[] = {
         "After each guess, small marks next to it tell you:\n"
         "\xE2\x80\xA2  a filled dot for each peg that is the right color in the right place\n"
         "\xE2\x80\xA2  a ring for each right color in the wrong place\n"
+        "The marks don't say which pegs they mean.",
+        nullptr,
+        "The Sticky hides a code of colored pegs. Crack it in 10 guesses.\n"
+        "After each guess, small marks next to it tell you:\n"
+        "\xE2\x80\xA2  a filled dot for each peg that is the right color in the right place\n"
+        "\xE2\x80\xA2  a ring for each right color in the wrong place\n"
         "The marks don't say which pegs they mean."},
     {"Guessing",
         "Tap a color at the bottom to put it in the next empty slot. Tap a slot in your row to take its peg out.\n"

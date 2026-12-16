@@ -9,6 +9,7 @@
 #include "app/settings_store.h"
 #include "app/stats_store.h"
 #include "app/themes_store.h"
+#include "hal/board_extras.h"
 #include "hal/lvgl_port.h"
 #include "boards/board_select.h"
 #include "hal/panel_prefs.h"
@@ -72,7 +73,7 @@ void toggle_invert()
     redraw_all();
 }
 
-void toggle_swap_rb()
+[[maybe_unused]] void toggle_swap_rb()
 {
     PanelPrefs p = panel_prefs_get();
     p.swap_rb = !p.swap_rb;
@@ -148,6 +149,7 @@ void serial_commands()
 
 void setup()
 {
+    board_begin();                           // e.g. a battery board latching its own power
 #if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
     // The chip's own USB port (ESP32-S3): with a computer attached but no
     // program reading, every full buffer would wait for it - so lines that
@@ -181,7 +183,7 @@ void setup()
     const int shown = settings.splash_next % splash_count();
     settings.splash_next = static_cast<uint8_t>((shown + 1) % splash_count());
     settings_store_save(settings);
-    splash_show(lvgl_port_gfx(), shown, serial_commands);
+    splash_show(lvgl_port_gfx(), shown, [] { serial_commands(); board_idle(); });
 
     ui::Shell sh{};
     sh.random_seed       = hw_seed;
@@ -191,9 +193,11 @@ void setup()
     sh.save_themes       = themes_store_save;
     sh.play_tones        = play_tones;
     sh.toggle_invert     = toggle_invert;
+#if !BOARD_EPAPER                            // black and white, no light
     sh.toggle_swap_rb    = toggle_swap_rb;
-    sh.flash_invert      = flash_invert;
     sh.set_brightness    = lvgl_port_set_brightness;
+#endif
+    sh.flash_invert      = flash_invert;
     sh.set_flip          = set_flip;
 #if BOARD_TOUCH_RESISTIVE
     sh.recalibrate_touch = recalibrate;    // capacitive touch needs no calibration
@@ -222,6 +226,9 @@ void setup()
     sh.firmware_version  = CYD_GAMES_VERSION;
     sh.firmware_build    = CYD_GAMES_BUILD;
     sh.board_name        = BOARD_NAME;
+    sh.board_info        = board_info;
+    sh.epaper            = BOARD_EPAPER;
+    sh.sticky_names      = BOARD_STICKY_NAMES;
     ui::app_begin(sh, settings, themes_store_load());
     Serial.printf("[app] picker up, free heap %lu\n", (unsigned long)ESP.getFreeHeap());
 }
@@ -251,5 +258,6 @@ void loop()
     device_log_loop();
     serial_commands();
     stack_watch();
+    board_loop();
     delay(wait_ms < 5 ? wait_ms : 5);
 }

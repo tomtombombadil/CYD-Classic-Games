@@ -92,6 +92,10 @@ uint32_t            role_color(Theme t, Role r);
 lv_color_t          contrast_text(lv_color_t bg);
 
 void           set_theme(Theme t);
+// E-paper boards (Shell::epaper): Light and Dark are drawn in four greys
+// (white, light, dark, black) chosen role by role, so the panel's dot
+// patterns keep pieces, cards and highlights apart. Before set_theme().
+void           set_greyscale(bool on);
 Theme          theme();
 const Palette& pal();
 const char*    theme_name(Theme t);

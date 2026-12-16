@@ -863,11 +863,51 @@ file as CYD Classic Games.
 | `TTB-CYD-CG_3.5in_ST7796_Resistive.bin` | 3.5" LCD Display, ESP32-32E, 320x480, Resistive Touch | Yes |
 | `TTB-CYD-CG_4.0in_ST7796_Resistive.bin` | 4.0" LCD Display, ESP32-32E, 320x480, Resistive Touch | Yes |
 | `TTB-CYD-CG_ESP32-S3_4.0in_ST7796_Capacitive.bin` | Freenove ESP32-S3 Display, 4.0 inch, touch (FNK0104S) | Not yet |
+| `TTB-CYD-CG_ESP32-S3_3.97in_EPaper_Capacitive.bin` | Seeed Studio reTerminal Sticky (3.97" black and white e-paper) | Not yet |
 
 The ESP32-S3 board plugs in through the chip's own USB port: no USB driver
 is needed, and if no port appears, hold BOOT while plugging it in. Its
 capacitive touch needs no calibration, and sound plays through its audio
 chip.
+
+### The reTerminal Sticky (e-paper)
+
+Seeed Studio's reTerminal Sticky is not a CYD, but runs the same games on its
+3.97" e-paper screen. What is different:
+
+- **Four greys.** The Light and Dark themes are redrawn in white, light
+  grey, dark grey and black (the greys are fine dot patterns), so pieces,
+  card suits and highlights stay apart. Where a game has more colors than
+  that: Word Sticky's marks are black (right place), light grey (in the word)
+  and dark grey (not in it); MasterSticky's pegs carry the numbers 1-6; in
+  Sorry-Sticky!, Escape from AtlanSticky and Sticky Trivia the green player
+  is white.
+  Custom themes work too, each color going to the nearest grey. The splash
+  is its own "Sticky Edition" picture in the screen's true four-grey mode.
+- **Sticky names.** Games named after the CYD are named after the Sticky
+  here: MasterSticky, Word Sticky, You Sank My Sticky!, Escape from
+  AtlanSticky, Sorry-Sticky!, Who Wants To Be A Sticky?, Leopardy, Hollywood
+  Stickies, Sticky Trivia, Deal or No Sticky, Press Your Sticky, Card Sharks
+  Sticky, Wheel of Sticky and Yaht-Sticky. Saves, stats and wireless play are
+  the same, so a Sticky plays a CYD nearby.
+- **Slower screen.** A change takes a moment to appear, so moving shows jump
+  to their end: the wheel lands at once, the shell in You Sank My Sticky! hangs
+  in the sights while it whistles and then hits, Mancala's seeds land
+  together, and there is no win flash or bouncing cards. Clocks (Sudoku,
+  Minesweeper, ...) move on whole minutes. Every 20 changes the screen
+  flashes once to wipe out the faint leftovers e-paper keeps.
+- **Buttons.** Press the **AI** button for that clean flash yourself. Hold it
+  for 2 seconds to put the board to sleep: the game stays on the screen, and
+  pressing AI again wakes it (it starts afresh; Continue opens the game).
+  Up and Down do nothing yet.
+- **Touch** is capacitive: no calibration. **Settings → Display** has no
+  Brightness or Swap Red/Blue (no light, no colors); Invert Colors gives
+  white on black.
+- **About** also shows the display chip (SSD1677 or SSD2677), battery,
+  temperature and humidity, the clock and the tilt sensor.
+- USB-C goes through a USB-serial chip with automatic reset, so the web
+  flasher installs it like the CYDs. microSD and wireless play work as on
+  the other boards.
 
 Not sure which 2.8" you have? Try ILI9341 first. Wrong colors: see below.
 Garbled or blank screen: install the other 2.8" version.

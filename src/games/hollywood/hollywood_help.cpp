@@ -6,6 +6,7 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -18,7 +19,7 @@ const HelpPage kPages[] = {
     {"The Stars",
         "Stars give the right answer a bit more than half the time. When the question is hard, think twice before agreeing!\n"
         "Computer: Easy picks any star and knows less; Medium and Hard play tic-tac-toe well and know more. Questions: Open Trivia DB (CC BY-SA 4.0)."},
-    {"New Games", kHelpTwoPlayer},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
 };
 
 } // namespace

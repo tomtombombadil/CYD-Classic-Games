@@ -87,7 +87,8 @@ lv_color_t color_of(int c)
         case 0:  return P.piece_a;
         case 1:  return P.frame;
         case 2:  return P.piece_b;
-        default: return P.win;
+        // E-paper: green would match blue (both black); it is white instead
+        default: return epaper() ? P.stone_light : P.win;
     }
 }
 
@@ -747,7 +748,7 @@ void menu_back() { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_solo("Escape from CYD", kLevels, h, false, "Pass and Play");
+    kit::menu_solo(games::title_of(kId), kLevels, h, false, "Pass and Play");
 }
 
 // ---- Registry entry ---------------------------------------------------------------------------

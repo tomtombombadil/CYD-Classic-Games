@@ -117,7 +117,7 @@ void score(char* buf, size_t cap)
 
 match::Game make_game()
 {
-    match::Game g{kId, "Hollywood CYDs", kSides, result, turn, moves, play, reset, think, redraw};
+    match::Game g{kId, games::title_of(kId), kSides, result, turn, moves, play, reset, think, redraw};
     g.note = note;
     g.score = score;
     g.move_sound = move_sound;

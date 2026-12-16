@@ -69,6 +69,15 @@ void each_key(int width, Fn fn)
 lv_color_t mark_bg(Mark m, lv_color_t none)
 {
     const Palette& P = pal();
+    // E-paper: right place black, in the word light grey, not in it dark grey
+    if (epaper()) {
+        switch (m) {
+            case Correct: return P.stone_dark;
+            case Present: return P.same;
+            case Absent:  return P.absent;
+            default:      return none;
+        }
+    }
     switch (m) {
         case Correct: return P.win;
         case Present: return P.lit;
@@ -326,7 +335,7 @@ void menu_back()  { update_status(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, menu_stats, menu_back, open_menu};
-    kit::menu_solo("CYD-dle", kLevels, h, false);    // no Restart: the word is known (would game the stats)
+    kit::menu_solo(games::title_of(kId), kLevels, h, false);    // no Restart: the word is known (would game the stats)
 }
 
 // ---- Registry entry --------------------------------------------------------------------------
