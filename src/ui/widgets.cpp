@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include "shell.h"
 #include "sysbar.h"
 #include "theme.h"
 
@@ -350,14 +351,22 @@ lv_obj_t* overlay_choice(const char* left, const char* right, bool right_on, lv_
     lv_obj_set_style_text_color(l, right_on ? pal().muted : pal().ink, 0);
     lv_obj_t* sw = lv_switch_create(r);
     lv_obj_set_size(sw, kh * 3 / 2, kh / 2);
+    // E-paper (Tom, 2026-12-16): a black track under a black knob was one
+    // black bar - draw an outlined white track there
+    const lv_color_t track = epaper() ? pal().screen : pal().key_on;
     static const lv_part_t kParts[] = {LV_PART_MAIN, LV_PART_INDICATOR};
     for (lv_part_t part : kParts) {
-        lv_obj_set_style_bg_color(sw, pal().key_on, part);
-        lv_obj_set_style_bg_color(sw, pal().key_on, part | LV_STATE_CHECKED);
+        lv_obj_set_style_bg_color(sw, track, part);
+        lv_obj_set_style_bg_color(sw, track, part | LV_STATE_CHECKED);
         lv_obj_set_style_bg_opa(sw, LV_OPA_COVER, part);
     }
+    if (epaper()) {
+        lv_obj_set_style_border_width(sw, 2, LV_PART_MAIN);
+        lv_obj_set_style_border_color(sw, pal().ink, LV_PART_MAIN);
+        lv_obj_set_style_border_opa(sw, LV_OPA_COVER, LV_PART_MAIN);
+    }
     lv_obj_set_style_bg_color(sw, pal().ink, LV_PART_KNOB);
-    lv_obj_set_style_pad_all(sw, -2, LV_PART_KNOB);
+    lv_obj_set_style_pad_all(sw, epaper() ? 3 : -2, LV_PART_KNOB);
     lv_obj_set_ext_click_area(sw, 6);
     if (right_on) lv_obj_add_state(sw, LV_STATE_CHECKED);
     lv_obj_add_event_cb(sw, cb, LV_EVENT_VALUE_CHANGED, reinterpret_cast<void*>(id));

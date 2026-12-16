@@ -60,8 +60,10 @@ never typed (SPEC section 5).
   section it extends; default ESP32) for the manifest's chipFamily and
   shows titles whole (the size box takes the first `N.N"`).
 - Seeed reTerminal Sticky (Tom, 2026-12-16: "add support for the Sticky to
-  that repo, including its web flasher"), named the same way:
-  `ESP32-S3 3.97" E-Paper Capacitive (Seeed reTerminal Sticky)`, file
+  that repo, including its web flasher"). Flasher title (Tom, 2026-12-16:
+  "just call the device the Seeed Studios Sticky, rather than that long
+  name"): `Seeed Studio Sticky` (Seeed's own spelling); the board name in
+  About stays `ESP32-S3 3.97" E-Paper Capacitive`; file
   `TTB-CYD-CG_ESP32-S3_3.97in_EPaper_Capacitive.bin`, env
   `s3_397_epaper_cap`. "EPaper" stands for the driver: the controller is an
   SSD1677 or an SSD2677 depending on the unit (found at start).
@@ -1055,7 +1057,7 @@ never typed (SPEC section 5).
 - ESP32-S3 boards (`[esp32_s3]` in platformio.ini: 16 MB flash in DIO mode,
   `dio_opi` = 8 MB octal PSRAM, `partitions_s3_16mb.csv` = 6 MB app + 2 MB
   LittleFS, native USB CDC). Freenove FNK0104S
-  (`src/boards/freenove_s3_display.hpp`, untested on hardware): ST7796
+  (`src/boards/freenove_s3_display.hpp`; Tom: tested, 2026-12-16): ST7796
   on SPI2 at 80 MHz (Freenove's setting), invert on, BGR; FT6336U
   capacitive touch (LovyanGFX Touch_FT5x06, panel pixels, no calibration -
   `BOARD_TOUCH_RESISTIVE 0` hides Recalibrate); SD on SDMMC 4-bit
@@ -1098,8 +1100,8 @@ never typed (SPEC section 5).
   never by loop() (v0.27.2, Tom: the computer's shells whistled slower
   than his - a heavy redraw stretched loop-timed notes). Animations
   invalidate only the area that changes, so frames stay cheap.
-- Seeed reTerminal Sticky (`src/boards/reterminal_sticky.hpp`, untested on
-  hardware; pins and power rules from Seeed's own repo
+- Seeed reTerminal Sticky (`src/boards/reterminal_sticky.hpp`; Tom tested it
+  2026-12-16; pins and power rules from Seeed's own repo
   Seeed-Projects/OSHW-reTerminal-Sticky, which wins over varo6's skill repo):
   - Power latch GPIO 45 + 46 high FIRST thing (`board_begin()`), held
     through deep sleep; AI button (GPIO 4) wakes it. Short press AI = a full
@@ -1133,7 +1135,11 @@ never typed (SPEC section 5).
     the full-grown hit), Mancala sows at once, `kit::Clock` and Sudoku
     redraw on whole minutes. Too many colors: CYD-dle marks K / L / D,
     MasterCYD pegs numbered 1-6 on a white middle, the 4th player (green)
-    of Sorry / Escape / Trivial CYD is white. Not done yet: Trivial CYD's
+    of Sorry / Escape / Trivial CYD is white. No grey text (Tom,
+    2026-12-16: "barely legible... make it all black"): muted, note and
+    dim key text are black on e-paper, custom themes too; switches and
+    sliders are an outlined white track (all black looked like a bar).
+    Not done yet: Trivial CYD's
     six category colors on the board, and text that names colors ("Your
     turn (Red)").
   - GT911 touch on LovyanGFX's I2C (port 0, SDA 3 / SCL 2; reset picks
