@@ -523,7 +523,8 @@ void screen_tick(uint32_t now_ms)
         last_sec_ms += 1000;
         if (!overlay_open() && !idle_paused && G->active() && !G->solved()) {
             G->add_second();
-            update_status();
+            // E-paper: whole minutes only (a refresh a second never stops)
+            if (!epaper() || G->elapsed_s() % 60 == 0) update_status();
         }
     }
     // Save 1.5 s after the last move, and every 30 s of play for the clock.

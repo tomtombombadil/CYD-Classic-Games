@@ -264,7 +264,7 @@ void diagnostics_open()
     overlay_begin("About");
     if (H.log_read) overlay_pair("Device Log", key_cb, kLog, "Send Log", key_cb, kSend);
 
-    char info[256];
+    char info[640];
     int n = snprintf(info, sizeof info, "Board: %s\nFirmware: %s%s%s%s",
                      H.board_name ? H.board_name : "?", H.firmware_version ? H.firmware_version : "?",
                      H.firmware_build && *H.firmware_build ? " (" : "",
@@ -279,8 +279,13 @@ void diagnostics_open()
     // The radio's state, to measure what each costs with a USB power meter
     n += snprintf(info + n, sizeof info - n, "\nRadio: %s", wplay::radio_state());
     const uint32_t s = lv_tick_get() / 1000;
-    snprintf(info + n, sizeof info - n, "\nOn for %lu:%02lu:%02lu", (unsigned long)(s / 3600),
-             (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
+    n += snprintf(info + n, sizeof info - n, "\nOn for %lu:%02lu:%02lu", (unsigned long)(s / 3600),
+                  (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
+    // The board's own extras (the Sticky: display controller, battery, sensors)
+    if (H.board_info && n > 0 && size_t(n) + 2 < sizeof info) {
+        info[n++] = '\n';
+        H.board_info(info + n, sizeof info - n);
+    }
     overlay_text(info, false);
     overlay_text("The log records each start and any crash. Send Log shows it "
                  "as a QR code: a phone camera opens it, ready to email.", true);

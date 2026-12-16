@@ -271,6 +271,9 @@ void do_spin()
     const float dist = target - rot_from;
     float ms = dist * fr / (kMaxStep * kPathPerTop);
     spin_ms = uint32_t(ms < 3500 ? 3500 : ms > 7000 ? 7000 : ms);
+    // E-paper: the turning wheel can't be shown; it lands at once and
+    // holds there (kHoldMs) so the result is seen
+    if (epaper()) spin_ms = 1;
     rot_to = target;
     anim_start = now_ms;
     ui_mode = Ui::Spinning;

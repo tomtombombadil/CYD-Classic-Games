@@ -83,7 +83,8 @@ lv_color_t color_of(int c)
         case 0:  return P.piece_a;
         case 1:  return P.frame;
         case 2:  return P.piece_b;
-        default: return P.win;
+        // E-paper: green would match blue (both black); it is white instead
+        default: return epaper() ? P.stone_light : P.win;
     }
 }
 

@@ -194,6 +194,9 @@ void anim_tick_cb(lv_timer_t*)
 {
     if (!sea_obj || !SA.on) return;
     const uint32_t t = now_ms - SA.start;
+    // E-paper: no moving frames - the sights stay still through the
+    // whistle, then the splash or explosion shows once, full grown
+    if (epaper() && (t < kFallMs || SA.impact)) return;
     if (SA.impact && t > kFallMs + 340) return;          // grown: it stays as it is
     lv_area_t a;
     lv_obj_get_coords(sea_obj, &a);
@@ -853,7 +856,7 @@ void draw_cb(lv_event_t* e)
     const int X = cx(SA.cell), Y = cy(SA.cell);
     if (!SA.impact) {
         // The target in the sights, and the shell coming down on it (shrinking as it falls)
-        const float fall = t >= kFallMs ? 1.0f : float(t) / kFallMs;
+        const float fall = epaper() ? 1.0f : t >= kFallMs ? 1.0f : float(t) / kFallMs;
         kit::ring(layer, X, Y, cell / 2 + 1, 2, P.piece_b);
         kit::line(layer, X - cell, Y, X - cell / 2, Y, 2, P.piece_b);
         kit::line(layer, X + cell / 2, Y, X + cell, Y, 2, P.piece_b);
@@ -865,7 +868,7 @@ void draw_cb(lv_event_t* e)
         return;
     }
     const uint32_t ti = t - kFallMs;
-    const float grow = ti >= 300 ? 1.0f : float(ti) / 300;
+    const float grow = ti >= 300 || epaper() ? 1.0f : float(ti) / 300;
     if (SA.hit) {                                        // the explosion
         const int ro = int(cell * (0.4f + 0.75f * grow));
         burst(layer, X, Y, ro, ro * 55 / 100, 9, 0.0f, P.piece_a);

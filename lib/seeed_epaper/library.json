@@ -1,0 +1,13 @@
+{
+  "name": "seeed_epaper",
+  "version": "0.0.0+53b67d8",
+  "description": "Seeed Studio's e-paper component for the reTerminal Sticky (SSD1677 / SSD2677), copied unchanged from Seeed-Projects/OSHW-reTerminal-Sticky examples/esp-idf/components (MIT).",
+  "license": "MIT",
+  "frameworks": ["arduino", "espidf"],
+  "platforms": ["espressif32"],
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src",
+    "flags": ["-Isrc"]
+  }
+}

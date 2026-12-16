@@ -42,7 +42,12 @@ void splash_show(LGFX& gfx, int index, void (*idle)())
     const SplashImage& img = kSplashImages[((index % kSplashCount) + kSplashCount) % kSplashCount];
     gfx.fillScreen(TFT_BLACK);
     const uint32_t t0 = millis();
-    gfx.drawJpg(img.data, img.len, 0, 0, gfx.width(), gfx.height());
+    // Centred: the image is sized for the board's width (a taller screen,
+    // the Sticky's 240x400, gets a band above and below)
+    const int img_h = BOARD_PORTRAIT_W == 320 ? 480 : 320;
+    const int y = gfx.height() > img_h ? (gfx.height() - img_h) / 2 : 0;
+    gfx.drawJpg(img.data, img.len, 0, y, gfx.width(), gfx.height() - y);
+    gfx.display();                       // e-paper: show it (LCDs: nothing to do)
     Serial.printf("[splash] image %d drawn in %lu ms\n", index % kSplashCount,
                   (unsigned long)(millis() - t0));
     wait_for(gfx, false, 5);             // a finger/stylus still down from calibration

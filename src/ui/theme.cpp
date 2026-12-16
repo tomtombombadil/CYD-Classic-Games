@@ -7,7 +7,55 @@ namespace {
 Theme        current = Theme::Light;
 Palette      p_light, p_dark, p_custom;
 bool         built = false;
+bool         greyscale = false;
 CustomThemes customs;
+
+// E-paper (Shell::epaper): the panel shows black and white, and the board
+// turns a color into one of four greys by its brightness - white, light
+// (about a third of the dots black), dark (two thirds), black - drawn as
+// fixed dot patterns. So Light and Dark are re-colored here in exactly those
+// four greys, role by role, keeping apart what must be told apart: the two
+// players' pieces and the red and black card suits (dark vs black), a
+// picked or lit thing (solid black, or white text on black keys) from a
+// background, chess squares (white / light). Text stays solid black or
+// white: patterned text is hard to read. Dark is Light turned negative.
+// Games with more colors than four greys can show re-map or label them
+// when ui::epaper() (CYD-dle's marks, MasterCYD's numbered pegs, the four
+// players of Sorry-CYD!, Escape from CYD and Trivial CYD).
+constexpr uint32_t kW = 0xFFFFFF, kL = 0xAAAAAA, kD = 0x555555, kK = 0x000000;
+
+void grey_light(Palette& g)
+{
+    auto c = [](uint32_t v) { return lv_color_hex(v); };
+    g.screen = c(kW);  g.cell = c(kW);  g.line_thin = c(kD);  g.line_thick = c(kK);
+    g.given = c(kK);   g.entry = c(kK); g.hinted = c(kK);     g.note = c(kK);
+    g.note_match = c(kK);
+    g.conflict = c(kK); g.conflict_bg = c(kL);
+    g.peer = c(kW);    g.same = c(kL);  g.selected = c(kL);
+    g.key = c(kW);     g.key_border = c(kK); g.key_pressed = c(kL);
+    g.key_on = c(kK);  g.key_on_text = c(kW); g.key_dim_text = c(kL);
+    g.ink = c(kK);     g.muted = c(kD);
+    g.piece_a = c(kD); g.piece_b = c(kL);   // red / yellow
+    g.frame = c(kK);   g.lit = c(kK);       g.win = c(kK);
+    g.sq_light = c(kW); g.sq_dark = c(kL);  g.felt = c(kL);
+    g.stone_dark = c(kK); g.stone_light = c(kW);
+    g.target = c(kK);  g.absent = c(kD);
+}
+
+lv_color_t negative(lv_color_t c)
+{
+    return lv_color_make(uint8_t(255 - c.red), uint8_t(255 - c.green), uint8_t(255 - c.blue));
+}
+
+static_assert(sizeof(Palette) % sizeof(lv_color_t) == 0, "Palette holds only colors");
+
+void build_grey()
+{
+    grey_light(p_light);
+    lv_color_t* f = reinterpret_cast<lv_color_t*>(&p_dark);
+    const lv_color_t* l = reinterpret_cast<const lv_color_t*>(&p_light);
+    for (size_t i = 0; i < sizeof(Palette) / sizeof(lv_color_t); ++i) f[i] = negative(l[i]);
+}
 
 // Both themes take their colors from the splash art (Tom Tom Bombadil in a
 // twilight glade): Light is the warm parchment and cream of the title
@@ -92,6 +140,7 @@ void build()
     d.stone_light  = lv_color_hex(0xF3EEDF);
     d.target       = lv_color_hex(0x79CFAE);
     d.absent       = lv_color_hex(0x58607A);
+    if (greyscale) build_grey();
 }
 
 uint32_t hex_of(lv_color_t c) { return (uint32_t(c.red) << 16) | (uint32_t(c.green) << 8) | c.blue; }
@@ -181,6 +230,13 @@ uint32_t role_color(Theme t, Role r)
         return hex_of(base_of(ct).*kRoleField[k]);
     }
     return hex_of((t == Theme::Dark ? p_dark : p_light).*kRoleField[k]);
+}
+
+void set_greyscale(bool on)
+{
+    greyscale = on;
+    built = false;                     // rebuilt in grey (or color) on next use
+    build();
 }
 
 void set_theme(Theme t)

@@ -30,9 +30,9 @@ struct Shell {
     void (*play_tones)(const Tone* tones, int n);
 
     void (*toggle_invert)();                   // panel color fixes
-    void (*toggle_swap_rb)();
+    void (*toggle_swap_rb)();                  // nullptr = no colors to swap (e-paper)
     void (*flash_invert)(bool on);             // win flash: invert panel briefly
-    void (*set_brightness)(uint8_t level);     // backlight
+    void (*set_brightness)(uint8_t level);     // backlight (nullptr = none, e.g. e-paper)
     void (*set_flip)(bool flipped);            // turn the screen 180 degrees (nullptr = can't)
     void (*recalibrate_touch)();               // may not return (device restarts)
     // Unfiltered touch reading for the touch test (nullptr = not available)
@@ -74,6 +74,12 @@ struct Shell {
     const char* firmware_version;              // "v1.2.3" (VERSION file)
     const char* firmware_build;                // git commit of the build, may be empty
     const char* board_name;
+    // Extra lines for About: battery, sensors... (nullptr = the board has none)
+    void (*board_info)(char* out, size_t cap);
+    // A slow black-and-white screen (e-paper): the Light and Dark themes
+    // become four greys, animations jump to their end, clocks show whole
+    // minutes, no win flash. See epaper() below.
+    bool epaper;
 };
 
 // Device log lines (printf style). log_event goes to the log file; log_step is for
@@ -87,6 +93,9 @@ void app_begin(const Shell& shell, const UiSettings& settings, const CustomTheme
 void app_tick(uint32_t now_ms);
 
 const Shell& shell();
+// The board has an e-paper screen (Shell::epaper): games skip what only
+// works on a fast screen - moving shows, per-second clocks, the win flash.
+inline bool  epaper();
 UiSettings&  settings();
 void         save_settings();
 // Layouts put what's tapped most on the stylus hand's side (Settings)
@@ -129,5 +138,7 @@ void picker_open_menu();                       // = Settings (the header's gear)
 void set_game_back_hook(bool (*hook)());
 void picker_open_category(int category);      // -1 = the category list
 void picker_next_page();
+
+inline bool epaper() { return shell().epaper; }
 
 } // namespace ui

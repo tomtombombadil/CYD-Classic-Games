@@ -22,6 +22,7 @@ support, display/touch glue, tools and the Sudoku game.
 | [DejaVu Sans](https://dejavu-fonts.github.io/) chess Knight and Rook symbols (U+2656, 2658, 265C, 265E), converted with [lv_font_conv](https://github.com/lvgl/lv_font_conv) (MIT) to `src/games/chess/chess_font_*.c` (King, Queen, Bishop and Pawn are this project's own, drawn by `tools/make_chess_font.py`, MIT) | Chess pieces | Bitstream Vera license (permissive; DejaVu changes public domain) |
 | [DejaVu Sans](https://dejavu-fonts.github.io/) suit symbols U+2660/2663/2665/2666 and DejaVu Sans Bold ranks (0-9, A, J, K, Q), converted with [lv_font_conv](https://github.com/lvgl/lv_font_conv) (MIT) to `src/games/common/cards/card_font_*.c` | Playing cards | Bitstream Vera license (permissive; DejaVu changes public domain) |
 | [DejaVu Serif Bold](https://dejavu-fonts.github.io/) letter "B", converted with lv_font_conv to `src/games/common/cards/card_b_font_*.c` | The Bombadil card back | Bitstream Vera license (permissive; DejaVu changes public domain) |
+| Seeed Studio's `seeed_epaper` component and its `app_debug_log.h`, from [OSHW-reTerminal-Sticky](https://github.com/Seeed-Projects/OSHW-reTerminal-Sticky) (`examples/esp-idf/components/`, commit `53b67d8`), copied unchanged to `lib/seeed_epaper/` | reTerminal Sticky e-paper panel (SSD1677 / SSD2677) | MIT (Copyright (c) 2026 Seeed Studio; `lib/seeed_epaper/LICENSE`) |
 | [Arduino-ESP32](https://github.com/espressif/arduino-esp32) via [pioarduino](https://github.com/pioarduino/platform-espressif32) | Framework / core | LGPL-2.1 (core), Apache-2.0 (ESP-IDF) |
 
 The Arduino core is LGPL-2.1. Because this project's full source is public,
@@ -75,6 +76,11 @@ firmware: the code, including the code that reads the bank
 | [Barlow / Barlow Condensed](https://fonts.google.com/specimen/Barlow) (Google Fonts) | Page typography | SIL Open Font License 1.1 |
 
 ## Reference material (no code copied)
+
+- Seeed Studio's reTerminal Sticky examples (same repository as above, MIT):
+  the pin map, power latch and deep-sleep steps, GT911 reset and touch
+  mapping, sensor registers and SD-on-the-shared-bus setup were followed
+  when writing `src/boards/reterminal_sticky.hpp` and `src/hal/sticky_*.cpp`.
 
 | Source | What we took | License |
 |---|---|---|

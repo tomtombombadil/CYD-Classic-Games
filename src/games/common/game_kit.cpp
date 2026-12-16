@@ -185,7 +185,9 @@ bool Clock::tick(uint32_t now_ms, bool running, uint32_t& seconds)
     if (last_ms == 0 || now_ms - last_ms > 3000) last_ms = now_ms;
     if (now_ms - last_ms >= 1000) {
         last_ms += 1000;
-        if (running && !paused && !overlay_open()) { ++seconds; changed = true; }
+        // E-paper: a refresh a second would never stop (and flash every
+        // 20); the clock is redrawn on whole minutes only
+        if (running && !paused && !overlay_open()) { ++seconds; changed = !epaper() || seconds % 60 == 0; }
     }
     return changed;
 }
@@ -193,7 +195,9 @@ bool Clock::tick(uint32_t now_ms, bool running, uint32_t& seconds)
 // ---- Win flash ----------------------------------------------------------------------
 void flash()
 {
-    if (flash_timer || !shell().flash_invert) return;
+    // E-paper: six full-screen inversions would only blink slowly; the
+    // win's sound and banner say it
+    if (flash_timer || !shell().flash_invert || epaper()) return;
     flash_step = 0;
     shell().flash_invert(true);
     flash_timer = lv_timer_create(flash_cb, kFlashMs, nullptr);

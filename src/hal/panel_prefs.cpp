@@ -19,14 +19,14 @@ struct PrefsFile {
 };
 
 PanelPrefs current;
-bool base_rgb_order = false;   // board file's rgb_order, captured once
+[[maybe_unused]] bool base_rgb_order = false;   // board file's rgb_order, captured once
 
 void apply(LGFX& gfx)
 {
     gfx.waitDMA();                 // never send commands mid screen transfer
     // Inversion: LovyanGFX XORs this with the board file's cfg.invert.
     gfx.invertDisplay(current.invert);
-
+#if !BOARD_EPAPER                    // black and white: no color order
     // Color order lives in the panel config (MADCTL); re-sending the
     // rotation writes MADCTL again with the new BGR/RGB bit.
     auto* panel = gfx.getPanel();
@@ -34,6 +34,7 @@ void apply(LGFX& gfx)
     cfg.rgb_order = base_rgb_order ^ current.swap_rb;
     panel->config(cfg);
     gfx.setRotation(gfx.getRotation());
+#endif
 }
 
 void save()
@@ -50,7 +51,9 @@ void save()
 
 void panel_prefs_begin(LGFX& gfx)
 {
+#if !BOARD_EPAPER
     base_rgb_order = gfx.getPanel()->config().rgb_order;
+#endif
 
     if (storage_begin() && LittleFS.exists(kPath)) {
         File file = LittleFS.open(kPath, "r");

@@ -59,16 +59,30 @@ never typed (SPEC section 5).
   (verified 2026-10-16). The flasher reads `custom_chip_family` (env or the
   section it extends; default ESP32) for the manifest's chipFamily and
   shows titles whole (the size box takes the first `N.N"`).
+- Seeed reTerminal Sticky (Tom, 2026-12-16: "add support for the Sticky to
+  that repo, including its web flasher"), named the same way:
+  `ESP32-S3 3.97" E-Paper Capacitive (Seeed reTerminal Sticky)`, file
+  `TTB-CYD-CG_ESP32-S3_3.97in_EPaper_Capacitive.bin`, env
+  `s3_397_epaper_cap`. "EPaper" stands for the driver: the controller is an
+  SSD1677 or an SSD2677 depending on the unit (found at start).
 
 ## Architecture (inherited from CYD-Sudoku - keep)
 - One PlatformIO env per board; each sets exactly one `CYD_BOARD_*` flag.
 - `src/boards/board_select.h` maps the flag to a board file providing
   `class LGFX`, `BOARD_NAME`, `BOARD_TOUCH_RESISTIVE`, `BOARD_PIN_BOOT_BTN`,
   `BOARD_SD_USABLE`. No other file may test `CYD_BOARD_*` flags.
+- Extras beyond screen/touch/speaker (power latch, buttons, sensors) go
+  through `src/hal/board_extras.*` (`board_begin()` first in setup,
+  `board_loop()`, `board_idle()` while the splash waits, `board_info` for
+  About via `Shell::board_info`); every board but the Sticky has none.
+  `BOARD_EPAPER` (default 0): black and white, slow refresh, no light -
+  main.cpp leaves `Shell::set_brightness` / `toggle_swap_rb` null, and
+  Settings > Display then hides Brightness / Swap Red/Blue.
 - LVGL only talks to hardware through `src/hal/lvgl_port.cpp`.
   LovyanGFX applies touch calibration + rotation; LVGL rotation stays 0.
 - Layout must derive from `lv_display_get_horizontal/vertical_resolution()`,
-  never hard-coded sizes. Every screen must work at 240x320 and 320x480.
+  never hard-coded sizes. Every screen must work at 240x320 and 320x480
+  (and 240x400, the Sticky: `preview 240 400 <out>` renders it).
 - Memory: LVGL allocates from the ESP32 heap (LV_STDLIB_CLIB); a fixed
   LV_MEM_SIZE pool overflowed static DRAM. The PC preview uses a fixed pool
   (-DCYD_PREVIEW) and prints per-screen usage - check it when adding
@@ -1066,6 +1080,56 @@ never typed (SPEC section 5).
   never by loop() (v0.27.2, Tom: the computer's shells whistled slower
   than his - a heavy redraw stretched loop-timed notes). Animations
   invalidate only the area that changes, so frames stay cheap.
+- Seeed reTerminal Sticky (`src/boards/reterminal_sticky.hpp`, untested on
+  hardware; pins and power rules from Seeed's own repo
+  Seeed-Projects/OSHW-reTerminal-Sticky, which wins over varo6's skill repo):
+  - Power latch GPIO 45 + 46 high FIRST thing (`board_begin()`), held
+    through deep sleep; AI button (GPIO 4) wakes it. Short press AI = a full
+    (clean) refresh; hold 2 s = save, "Asleep" banner, deep sleep. Up / Down
+    (5 / 6) are only logged so far.
+  - Screen: LVGL draws 240x400 portrait into an RGB565 LovyanGFX sprite in
+    PSRAM (`class LGFX : LGFX_Sprite`, so splash JPEG / drawString work);
+    each canvas pixel = 2x2 panel pixels (480x800 = the 800x480 panel in
+    portrait), 4x4 Bayer dither at panel resolution, near-white / near-black
+    snapped pure (`src/hal/sticky_display.cpp`). 240 wide = the 2.8" layouts.
+  - Panel driver = Seeed's `seeed_epaper` component, vendored unchanged in
+    `lib/seeed_epaper/` (MIT; plain ESP-IDF C that Arduino 3.x builds). It
+    detects SSD1677 / SSD2677 and owns SPI2 through the IDF SPI master.
+    Full frame sent each time; partial refreshes, a full one every 20 (as
+    Seeed's dashboard) and on the AI button. Refreshes run on their own
+    task (core 0, prio 2); `lvgl_port` calls `gfx.display()` after a frame's
+    last flush; `sticky_display_loop()` sends it once it settled 40 ms (or
+    after 300 ms of steady change), only while the panel is idle. Standby
+    after 3 s idle. Waveform temperature from the SHT40.
+  - E-paper adaptation (Tom, 2026-12-16: animations, colors to 4-level
+    grey, dithered splash; he chose "grey patterns + real grey splash"):
+    `Shell::epaper` / `ui::epaper()`. Game screens: Light / Dark become a
+    four-grey palette (`set_greyscale`, theme.cpp: W/L/D/K = FF/AA/55/00,
+    Dark = Light negative); the converter maps any color to the nearest of
+    the four and draws L/D as fixed 4x4 Bayer patterns (11 / 5 white dots
+    of 16) on the fast black-and-white partial refresh (Seeed's Gray4 is a
+    full refresh only). Splash = the first picture: real Gray4 refresh,
+    dithered to 4 levels, then a full mono refresh. Unchanged frames are
+    not refreshed. On e-paper: no win flash, no card celebration, wheel
+    lands at once (holds kHoldMs), Sank's shell doesn't move (sights, then
+    the full-grown hit), Mancala sows at once, `kit::Clock` and Sudoku
+    redraw on whole minutes. Too many colors: CYD-dle marks K / L / D,
+    MasterCYD pegs numbered 1-6 on a white middle, the 4th player (green)
+    of Sorry / Escape / Trivial CYD is white. Not done yet: Trivial CYD's
+    six category colors on the board, and text that names colors ("Your
+    turn (Red)").
+  - GT911 touch on LovyanGFX's I2C (port 0, SDA 3 / SCL 2; reset picks
+    0x5D, else 0x14); coordinates mapped exactly as Seeed's dashboard's
+    portrait step, then halved. Rotate 180 = sprite rotation 2 + touch flip.
+  - Sensors on LovyanGFX I2C port 1 (SDA 1 / SCL 0): SHT40, BQ27220,
+    PCF8563, LSM6DS3TR-C - read for About only. GPIO 39 low = charging on.
+  - SD shares SPI2: mounted with ESP-IDF sdspi + FAT at /sd and wrapped as
+    an fs::FS (`BOARD_SD_SHARED_SPI`); Arduino's SD library would fight the
+    SPI master driver. SD_EN 10 = card power, detect 11 low = card in.
+  - Buzzer GPIO 48 = `BOARD_PIN_SPEAKER` (LEDC, no amp enable).
+  - USB is a CH343P USB-UART (auto reset): `ARDUINO_USB_CDC_ON_BOOT=0`,
+    not `[esp32_s3]`'s native-USB flags. 32 MB flash declared as 16 MB
+    (same partition table as the other S3), DIO + octal PSRAM.
 - `BOARD_PORTRAIT_W` (240/320) in board_select.h picks which splash images
   are built in.
 - Check WiFi against the board pins when it's added: ADC2 pins can't be

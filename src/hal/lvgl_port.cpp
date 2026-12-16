@@ -21,6 +21,10 @@ void flush_cb(lv_display_t* d, const lv_area_t* area, uint8_t* px_map)
     gfx.waitDMA();
     gfx.pushImageDMA(area->x1, area->y1, w, h,
                      reinterpret_cast<lgfx::swap565_t*>(px_map));
+#if BOARD_EPAPER
+    // The e-paper shows a whole frame at once, once LVGL has drawn all of it
+    if (lv_display_flush_is_last(d)) gfx.display();
+#endif
     lv_display_flush_ready(d);
 }
 
@@ -126,7 +130,7 @@ bool lvgl_port_raw_touch(int16_t* x, int16_t* y)
 
 lv_display_t* lvgl_port_init(uint8_t rotation)
 {
-    gfx.init();
+    if (!gfx.init()) Serial.println("[lvgl_port] display init failed");
     gfx.initDMA();
     gfx.setRotation(rotation);
     gfx.setBrightness(200);

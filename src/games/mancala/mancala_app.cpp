@@ -87,6 +87,9 @@ void play(int p)
     A.pit[how.from] = 0;
     A.how = how;
     A.step = 0;
+    // E-paper: seed-by-seed frames would come out as stray jumps; the move
+    // shows at once (the last-move marks still say where it went)
+    if (epaper()) { anim_stop(); redraw(); return; }
     A.timer = lv_timer_create(anim_cb, kSeedMs, nullptr);
     redraw();
 }
