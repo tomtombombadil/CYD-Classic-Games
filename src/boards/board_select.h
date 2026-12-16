@@ -75,7 +75,7 @@
 // ---- ESP32-S3 boards -----------------------------------------------------------
 #elif defined(CYD_BOARD_S3_40_ST7796_CAP)
   #include "freenove_s3_display.hpp"
-  #define BOARD_NAME "ESP32-S3 4.0\" ST7796 Capacitive"   // Freenove FNK0104S; not yet tested on hardware
+  #define BOARD_NAME "ESP32-S3 4.0\" ST7796 Capacitive"   // Freenove FNK0104S (Tom tested it by 2026-12-16)
   #define BOARD_PORTRAIT_W 320
   // IPS panel: Freenove's setup turns inversion on, BGR order (TFT_eSPI's default)
   class LGFX : public LGFX_Freenove_S3<lgfx::Panel_ST7796, 320, 480, true, false> {};
@@ -83,7 +83,7 @@
 // ---- E-paper boards ------------------------------------------------------------
 #elif defined(CYD_BOARD_S3_397_EPAPER_CAP)
   #include "reterminal_sticky.hpp"
-  #define BOARD_NAME "ESP32-S3 3.97\" E-Paper Capacitive"   // Seeed reTerminal Sticky; not yet tested on hardware
+  #define BOARD_NAME "ESP32-S3 3.97\" E-Paper Capacitive"   // Seeed reTerminal Sticky (Tom tested it 2026-12-16)
   #define BOARD_PORTRAIT_W 240
 
 #elif defined(CYD_BOARD_NM_CYD_C5)

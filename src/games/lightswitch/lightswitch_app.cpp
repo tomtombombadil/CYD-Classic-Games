@@ -174,7 +174,7 @@ void draw_lights(lv_layer_t* layer, uint32_t lights, int x0, int y0, int c, int 
     for (int i = 0; i < kCells; ++i) {
         const int x = x0 + (i % n) * c, y = y0 + (i / n) * c;
         const bool on = (lights >> i) & 1;
-        kit::fill_rect(layer, x + gap, y + gap, x + c - 1 - gap, y + c - 1 - gap, on ? P.lit : P.cell, c / 5);
+        kit::fill_rect(layer, x + gap, y + gap, x + c - 1 - gap, y + c - 1 - gap, on ? (epaper() ? P.ink : P.lit) : P.cell, c / 5);   // e-paper: lit = solid black
         if (i == hint) {
             const int w = c >= 40 ? 4 : 3;
             kit::fill_rect(layer, x + gap, y + gap, x + c - 1 - gap, y + gap + w - 1, P.selected);

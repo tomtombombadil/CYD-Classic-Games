@@ -862,8 +862,8 @@ file as CYD Classic Games.
 | `TTB-CYD-CG_3.2in_ST7789_Resistive.bin` | 3.2" LCD Display, ESP32-32E, 240x320, Resistive Touch | Yes |
 | `TTB-CYD-CG_3.5in_ST7796_Resistive.bin` | 3.5" LCD Display, ESP32-32E, 320x480, Resistive Touch | Yes |
 | `TTB-CYD-CG_4.0in_ST7796_Resistive.bin` | 4.0" LCD Display, ESP32-32E, 320x480, Resistive Touch | Yes |
-| `TTB-CYD-CG_ESP32-S3_4.0in_ST7796_Capacitive.bin` | Freenove ESP32-S3 Display, 4.0 inch, touch (FNK0104S) | Not yet |
-| `TTB-CYD-CG_ESP32-S3_3.97in_EPaper_Capacitive.bin` | Seeed Studio reTerminal Sticky (3.97" black and white e-paper) | Not yet |
+| `TTB-CYD-CG_ESP32-S3_4.0in_ST7796_Capacitive.bin` | Freenove ESP32-S3 Display, 4.0 inch, touch (FNK0104S) | Yes |
+| `TTB-CYD-CG_ESP32-S3_3.97in_EPaper_Capacitive.bin` | Seeed Studio Sticky (3.97" black and white e-paper) | Yes |
 
 The ESP32-S3 board plugs in through the chip's own USB port: no USB driver
 is needed, and if no port appears, hold BOOT while plugging it in. Its

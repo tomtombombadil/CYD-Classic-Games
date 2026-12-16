@@ -164,7 +164,9 @@ uint8_t current_back()
 }
 
 // The card table: the theme's felt, about 15 % darker (Tom, 2026-10-03)
-lv_color_t felt() { return lv_color_darken(ui::pal().felt, 38); }
+// E-paper: solid black, so the white cards and the table's white text stay
+// crisp (text on a dot pattern is hard to read)
+lv_color_t felt() { return ui::epaper() ? ui::pal().stone_dark : lv_color_darken(ui::pal().felt, 38); }
 
 int index_h(int w, int h)
 {

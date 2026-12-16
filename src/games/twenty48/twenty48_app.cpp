@@ -163,6 +163,11 @@ lv_color_t mix(lv_color_t a, lv_color_t b, int t, int n)     // a..b, step t of 
 lv_color_t tile_color(uint8_t e)
 {
     const Palette& P = pal();
+    if (epaper()) {
+        // four greys: 2-4 white, 8-32 light (black numbers), 64 and up black
+        // (white numbers) - numbers never on the darker dot pattern
+        return e <= 2 ? P.cell : e <= 5 ? P.sq_dark : P.ink;
+    }
     if (e <= 3) return mix(P.sq_light, P.selected, e - 1, 2);
     if (e <= 5) return mix(P.selected, P.piece_a, e - 3, 2);
     if (e <= 10) return mix(P.felt, P.frame, e - 6, 4);

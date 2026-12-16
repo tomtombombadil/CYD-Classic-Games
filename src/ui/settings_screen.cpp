@@ -77,6 +77,16 @@ lv_obj_t* slider_row(const char* text, int label_w, int lo, int hi, int value,
     lv_obj_set_style_bg_opa(sl, LV_OPA_COVER, LV_PART_KNOB);
     lv_obj_set_style_radius(sl, LV_RADIUS_CIRCLE, LV_PART_KNOB);
     lv_obj_set_style_pad_all(sl, large ? 9 : 7, LV_PART_KNOB);   // knob size
+    if (epaper()) {
+        // Black track, fill and knob were one black bar on e-paper (Tom,
+        // 2026-12-16): outlined white track, black fill, white knob
+        lv_obj_set_style_bg_color(sl, pal().screen, LV_PART_MAIN);
+        lv_obj_set_style_border_width(sl, 2, LV_PART_MAIN);
+        lv_obj_set_style_border_color(sl, pal().ink, LV_PART_MAIN);
+        lv_obj_set_style_bg_color(sl, pal().screen, LV_PART_KNOB);
+        lv_obj_set_style_border_width(sl, 3, LV_PART_KNOB);
+        lv_obj_set_style_border_color(sl, pal().ink, LV_PART_KNOB);
+    }
     lv_obj_set_ext_click_area(sl, large ? 16 : 12);               // easy to grab
     lv_slider_set_range(sl, lo, hi);
     lv_slider_set_value(sl, value, LV_ANIM_OFF);

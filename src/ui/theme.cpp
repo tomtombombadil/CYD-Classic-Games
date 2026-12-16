@@ -33,11 +33,15 @@ void grey_light(Palette& g)
     g.conflict = c(kK); g.conflict_bg = c(kL);
     g.peer = c(kW);    g.same = c(kL);  g.selected = c(kL);
     g.key = c(kW);     g.key_border = c(kK); g.key_pressed = c(kL);
-    g.key_on = c(kK);  g.key_on_text = c(kW); g.key_dim_text = c(kL);
-    g.ink = c(kK);     g.muted = c(kD);
+    g.key_on = c(kK);  g.key_on_text = c(kW); g.key_dim_text = c(kK);
+    // Grey text is a dot pattern on the panel - unreadable (Tom, 2026-12-16:
+    // "make it all black")
+    g.ink = c(kK);     g.muted = c(kK);
     g.piece_a = c(kD); g.piece_b = c(kL);   // red / yellow
-    g.frame = c(kK);   g.lit = c(kK);       g.win = c(kK);
-    g.sq_light = c(kW); g.sq_dark = c(kL);  g.felt = c(kL);
+    // lit is a light (gold) fill that dark text sits on, felt a dark table
+    // that light text sits on - kept that way round so text stays readable
+    g.frame = c(kK);   g.lit = c(kL);       g.win = c(kK);
+    g.sq_light = c(kW); g.sq_dark = c(kL);  g.felt = c(kD);
     g.stone_dark = c(kK); g.stone_light = c(kW);
     g.target = c(kK);  g.absent = c(kD);
 }
@@ -172,6 +176,8 @@ void apply_custom(const CustomTheme& ct, Palette& out)
         out.key_dim_text = lv_color_mix(out.ink, out.key, 90);
     }
     if (picked(Role::Accent)) out.key_on_text = contrast_text(out.key_on);
+    // E-paper: no grey text (it would be a dot pattern) - Tom, 2026-12-16
+    if (greyscale) out.muted = out.note = out.key_dim_text = out.ink;
 }
 
 } // namespace
