@@ -290,6 +290,8 @@ void layout_page()
     snprintf(t, sizeof t, "%s: %s  %s", name(g.turn), kColorNames[g.q_color], what);
     lv_label_set_text(head, t);
     lv_obj_set_style_bg_color(head, cat_color(g.q_color), 0);
+    // e-paper: the colours are greys, light ones need dark text
+    lv_obj_set_style_text_color(head, epaper() ? contrast_text(cat_color(g.q_color)) : pal().stone_light, 0);
     lv_label_set_text(qlabel, S->q.text);
     const int top = pad + lh + 8 + pad;                       // under the coloured heading
     lv_obj_set_pos(qlabel, pad, top);

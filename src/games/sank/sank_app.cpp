@@ -768,7 +768,10 @@ void draw_cb(lv_event_t* e)
         snprintf(t, sizeof t, "%d", i + 1);
         kit::text(layer, t, lf, P.muted, numbers_left ? a.x1 : x0 + sea, y0 + i * cell, lab, cell);
     }
-    const lv_color_t water = P.frame, deep = lv_color_darken(P.frame, 70);
+    // E-paper (Tom, 2026-12-16: the grid was all black): white water with
+    // black grid lines, so ships, hits and misses stand out
+    const lv_color_t water = epaper() ? P.cell : P.frame;
+    const lv_color_t deep = epaper() ? P.ink : lv_color_darken(P.frame, 70);
     kit::fill_rect(layer, x0, y0, x0 + sea, y0 + sea, deep);
     const bool covered = V.cover && !over();
     for (int c = 0; c < kCells; ++c) {

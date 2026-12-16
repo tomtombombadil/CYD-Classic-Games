@@ -1139,12 +1139,30 @@ never typed (SPEC section 5).
     2026-12-16: "barely legible... make it all black"): muted, note and
     dim key text are black on e-paper, custom themes too; switches and
     sliders are an outlined white track (all black looked like a bar).
+    Every screen checked in the four greys (Tom, 2026-12-16: the
+    Battleship sea was all black - "go through each and every screen"):
+    text must never sit on a dot pattern. The converter draws a grey as
+    its pattern only inside an even patch; a grey pixel touching anything
+    else turns solid, the opposite of what it touches (next to black ->
+    white, next to white -> black, else the nearer) - text on a grey fill
+    gets a clean edge, grey text goes solid. Grey roles: lit = light (dark
+    text sits on it), felt = dark; card tables (`cards::felt()`) and the
+    dice tray are solid black; Sank's sea white with black lines; Mancala
+    white board, black pits, the pit you may sow dark grey; 2048 tiles
+    white / light / black by size; Light Switch lights black; Jeopar-CYD
+    values white on its black cells; Trivial's heading text by contrast.
     Not done yet: Trivial CYD's
     six category colors on the board, and text that names colors ("Your
     turn (Red)").
   - GT911 touch on LovyanGFX's I2C (port 0, SDA 3 / SCL 2; reset picks
     0x5D, else 0x14); coordinates mapped exactly as Seeed's dashboard's
     portrait step, then halved. Rotate 180 = sprite rotation 2 + touch flip.
+    Touch is read every 10 ms on its own task (core 0, prio 3) and a press
+    is remembered until LVGL reads it, so a tap made while a frame was
+    being drawn is never lost (Tom, 2026-12-16: taps "very sluggish and
+    practically unresponsive"). While the stylus is down the screen isn't
+    refreshed (up to 600 ms) and waits 60 ms after the lift: a key's
+    pressed look and the tap's result go out as ONE refresh, not two.
   - Sensors on LovyanGFX I2C port 1 (SDA 1 / SCL 0): SHT40, BQ27220,
     PCF8563, LSM6DS3TR-C - read for About only. GPIO 39 low = charging on.
   - SD shares SPI2: mounted with ESP-IDF sdspi + FAT at /sd and wrapped as

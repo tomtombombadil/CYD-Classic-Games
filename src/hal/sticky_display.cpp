@@ -54,6 +54,13 @@ constexpr unsigned kPartialLimit = 20;
 // of steady change (an animation still gets a refresh now and then).
 constexpr uint32_t kSettleMs  = 40;
 constexpr uint32_t kMaxWaitMs = 300;
+// While the stylus is down, the picture waits (up to kTouchHoldMs): a key's
+// pressed look would otherwise take a whole refresh of its own, and what
+// the tap does would wait for that refresh to finish - two refreshes a tap.
+// Held, the press and its result go out as one refresh after the lift.
+constexpr uint32_t kTouchHoldMs = 600;
+// After the lift, LVGL needs a read and a frame to act on the tap
+constexpr uint32_t kAfterLiftMs = 60;
 // The panel goes to standby when nothing changed for this long (Seeed:
 // standby is an idle step, not part of every refresh)
 constexpr uint32_t kStandbyMs = 3000;
@@ -102,16 +109,50 @@ inline uint8_t grey4(uint16_t raw)
 // dark a third (5), light two thirds (11), white all
 constexpr uint8_t kWhiteDots[4] = {0, 5, 11, 16};
 
+// Text on a dot pattern is hard to read (Tom, 2026-12-16: "go through each
+// and every screen"), and on the four-grey screens text sits on light and
+// dark fills in many places. So a grey pixel is drawn as its pattern only
+// inside an even patch of that grey: one that touches anything else - text,
+// a line, an edge - becomes solid, the opposite of what it touches (next to
+// black it turns white, next to white black; between two greys or between
+// black and white it goes to the nearer one). Black text on a light fill
+// gets a clean white edge, white text on a dark fill a black one, grey text
+// turns solid, and shapes on a pattern get an outline.
+uint8_t* cls = nullptr;                        // each canvas pixel's grey, 0..3
+
+inline uint8_t settled(int sx, int sy)
+{
+    const uint8_t c = cls[sy * kCanvasW + sx];
+    if (c == 0 || c == 3) return c;
+    bool even = true, black = false, white = false;
+    for (int dy = -1; dy <= 1; ++dy) {
+        const int y = sy + dy < 0 ? 0 : sy + dy >= kCanvasH ? kCanvasH - 1 : sy + dy;
+        const uint8_t* row = cls + y * kCanvasW;
+        for (int dx = -1; dx <= 1; ++dx) {
+            const int x = sx + dx < 0 ? 0 : sx + dx >= kCanvasW ? kCanvasW - 1 : sx + dx;
+            const uint8_t n = row[x];
+            even &= n == c;
+            black |= n == 0;
+            white |= n == 3;
+        }
+    }
+    if (even) return c;
+    if (white && !black) return 0;
+    if (black && !white) return 3;
+    return c == 2 ? 3 : 0;
+}
+
 // The panel frame, as Seeed's dashboard lays it out for its 180-degree
 // turn with mirror_x: frame pixel (bx, by) shows canvas pixel
 // (by / 2, (799 - bx) / 2). 1 = white.
 void convert(const uint16_t* canvas, uint8_t* out, bool invert)
 {
-    static uint8_t col[kCanvasH];              // one canvas column's grey
+    for (int i = 0; i < kCanvasW * kCanvasH; ++i) cls[i] = grey4(canvas[i]);
+    static uint8_t col[kCanvasH];              // one canvas column's dots
     for (int by = 0; by < kPanelH; ++by) {
         const int sx = by / STICKY_SCALE;
         if (by % STICKY_SCALE == 0) {
-            for (int sy = 0; sy < kCanvasH; ++sy) col[sy] = kWhiteDots[grey4(canvas[sy * kCanvasW + sx])];
+            for (int sy = 0; sy < kCanvasH; ++sy) col[sy] = kWhiteDots[settled(sx, sy)];
         }
         const uint8_t* bay = kBayer[by & 3];
         uint8_t* row = out + by * kStride;
@@ -206,8 +247,6 @@ void refresh_task(void*)
 constexpr uint32_t kI2cHz = 400000;
 uint8_t  touch_addr = 0;
 uint16_t sensor_w = 800, sensor_h = 480;       // the controller's own coordinate range
-bool     touch_down = false;
-int16_t  touch_x = 0, touch_y = 0;             // canvas pixels, rotation 0
 
 bool gt_read(uint16_t reg, uint8_t* buf, size_t n)
 {
@@ -282,23 +321,59 @@ void touch_to_canvas(uint16_t rx, uint16_t ry, int16_t* x, int16_t* y)
 }
 
 // One reading. The controller only reports when something changed, so
-// "no news" keeps the last state.
-void touch_poll()
+// "no news" keeps the last state. Runs on the touch task only.
+void touch_poll(bool* down, int16_t* x, int16_t* y)
 {
-    if (!touch_addr) return;
     uint8_t status = 0;
     if (!gt_read(0x814E, &status, 1) || !(status & 0x80)) return;
     const uint8_t n = status & 0x0F;
     if (n == 0 || n > 5) {
-        touch_down = false;
+        *down = false;
     } else {
         uint8_t p[6] = {};
         if (gt_read(0x8150, p, sizeof p)) {
-            touch_to_canvas(p[0] | p[1] << 8, p[2] | p[3] << 8, &touch_x, &touch_y);
-            touch_down = true;
+            touch_to_canvas(p[0] | p[1] << 8, p[2] | p[3] << 8, x, y);
+            *down = true;
         }
     }
     gt_write(0x814E, 0);
+}
+
+// Touch has a task of its own that reads the controller every kTouchPollMs,
+// whatever the main loop is doing (Tom, 2026-12-16: taps felt sluggish and
+// were often missed). LVGL reads touch only between drawing frames; a quick
+// tap that went down and up while it was drawing used to be lost
+// completely. The task remembers such a tap, and the next read reports it
+// as a press at the point it went down, then the release - so LVGL sees
+// every tap.
+constexpr uint32_t kTouchPollMs = 10;
+portMUX_TYPE touch_mux = portMUX_INITIALIZER_UNLOCKED;
+bool     touch_down = false;                   // stylus on the glass now
+bool     touch_tap = false;                    // a press LVGL hasn't seen yet
+int16_t  touch_x = 0, touch_y = 0;             // canvas pixels, rotation 0
+int16_t  tap_x = 0, tap_y = 0;                 // where that press went down
+std::atomic<uint32_t> touch_since{0};          // millis() the stylus went down, 0 = up
+std::atomic<uint32_t> touch_lift{0};           // millis() it last came up
+
+void touch_task(void*)
+{
+    bool down = false;
+    int16_t x = 0, y = 0;
+    for (;;) {
+        const bool was = down;
+        touch_poll(&down, &x, &y);
+        portENTER_CRITICAL(&touch_mux);
+        touch_down = down;
+        touch_x = x;
+        touch_y = y;
+        if (down && !was) { touch_tap = true; tap_x = x; tap_y = y; }
+        portEXIT_CRITICAL(&touch_mux);
+        if (down != was) {
+            if (!down) touch_lift = millis();
+            touch_since = down ? (millis() | 1) : 0;
+        }
+        vTaskDelay(pdMS_TO_TICKS(kTouchPollMs));
+    }
 }
 
 } // namespace
@@ -325,7 +400,8 @@ bool LGFX::init()
     frame = static_cast<uint8_t*>(heap_caps_malloc(kFrameBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     shown = static_cast<uint8_t*>(heap_caps_malloc(kFrameBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     gray = static_cast<uint8_t*>(heap_caps_malloc(kFrameBytes * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
-    if (!frame || !shown) return false;
+    cls = static_cast<uint8_t*>(heap_caps_malloc(size_t(kCanvasW) * kCanvasH, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if (!frame || !shown || !cls) return false;
     memset(shown, 0xA5, kFrameBytes);            // matches no real frame
     gray_first = gray != nullptr;
 
@@ -385,7 +461,8 @@ bool LGFX::init()
     if (xTaskCreatePinnedToCore(refresh_task, "epaper", 6144, nullptr, 2, &task, 0) != pdPASS) return false;
     ready = true;
 
-    touch_begin();                               // the games still run without it
+    // The games still run without touch
+    if (touch_begin()) xTaskCreatePinnedToCore(touch_task, "touch", 3072, nullptr, 3, nullptr, 0);
     return true;
 }
 
@@ -398,9 +475,16 @@ void LGFX::invertDisplay(bool invert)
 
 uint_fast8_t LGFX::getTouch(lgfx::touch_point_t* tp, uint_fast8_t count)
 {
-    touch_poll();
-    if (!touch_down || !count || !tp) return 0;
-    int16_t x = touch_x, y = touch_y;
+    if (!count || !tp) return 0;
+    portENTER_CRITICAL(&touch_mux);
+    // A press not reported yet comes first, at the point it went down - even
+    // if the stylus is already up again (the next read is the release)
+    const bool tap = touch_tap;
+    const bool down = tap || touch_down;
+    int16_t x = tap ? tap_x : touch_x, y = tap ? tap_y : touch_y;
+    touch_tap = false;
+    portEXIT_CRITICAL(&touch_mux);
+    if (!down) return 0;
     if (getRotation() == 2) {                    // Rotate 180 (the canvas is drawn turned)
         x = kCanvasW - 1 - x;
         y = kCanvasH - 1 - y;
@@ -427,6 +511,9 @@ void sticky_display_loop()
     if (!ready || !pending || busy) return;
     const uint32_t now = millis();
     if (now - changed_at < kSettleMs && now - pending_since < kMaxWaitMs) return;
+    const uint32_t down_at = touch_since;
+    if (down_at && now - down_at < kTouchHoldMs) return;
+    if (!down_at && now - touch_lift < kAfterLiftMs) return;
     LGFX& gfx = lvgl_port_gfx();
     const uint16_t* canvas = static_cast<const uint16_t*>(gfx.getBuffer());
     pending = false;

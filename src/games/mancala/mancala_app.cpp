@@ -193,8 +193,13 @@ void draw_cb(lv_event_t* e)
     const bool large = metrics().large;
     const lv_font_t* num = large ? &lv_font_montserrat_28 : &lv_font_montserrat_20;
     const lv_font_t* small = large ? &lv_font_montserrat_14 : &lv_font_montserrat_10;
-    const lv_color_t wood = P.sq_dark, hollow = lv_color_darken(P.sq_dark, 60);
+    // E-paper: white board, black pits with white seeds and numbers; the pit
+    // you may sow from is the dark grey, Gold's rims light grey, Blue's black
+    const bool ep = epaper();
+    const lv_color_t wood = ep ? P.cell : P.sq_dark, hollow = ep ? P.stone_dark : lv_color_darken(P.sq_dark, 60);
     const lv_color_t side_col[2] = {P.piece_b, P.frame};      // Gold, Blue
+    const lv_color_t can_sow = ep ? P.absent : lv_color_mix(P.lit, hollow, 90);
+    const lv_color_t last_pit = ep ? P.absent : lv_color_mix(P.selected, hollow, 120);
     kit::fill_rect(layer, a.x1 - 2, a.y1 - 2, a.x2 + 2, a.y2 + 2, wood, 8);
     const bool mine_to_move = match::human_may_move() && !A.on;
     const int highlight = A.on ? -1 : (have_last && !B->over() ? last.from : -1);
@@ -209,9 +214,9 @@ void draw_cb(lv_event_t* e)
         // Rim in the owner's color; the pit you can sow from is lit
         kit::fill_rect(layer, x, y, x + w - 1, y + h - 1, side_col[side], h / 3);
         kit::fill_rect(layer, x + 2, y + 2, x + w - 3, y + h - 3,
-                       playable ? lv_color_mix(P.lit, hollow, 90) : hollow, h / 3 - 2);
+                       playable ? can_sow : hollow, h / 3 - 2);
         if (i == highlight)
-            kit::fill_rect(layer, x + 2, y + 2, x + w - 3, y + h - 3, lv_color_mix(P.selected, hollow, 120), h / 3 - 2);
+            kit::fill_rect(layer, x + 2, y + 2, x + w - 3, y + h - 3, last_pit, h / 3 - 2);
         // Count: big, on the inner end; beads fill the rest
         char t[8];
         snprintf(t, sizeof t, "%d", pit[i]);
@@ -226,7 +231,7 @@ void draw_cb(lv_event_t* e)
                 name = side == match::my_side() ? "You" : text_width(other, small) <= w - 4 ? other : name;
             }
             const int sh = lv_font_get_line_height(small);
-            kit::text(layer, name, small, lv_color_mix(P.stone_light, hollow, 170), x, y + h - sh - 4, w, sh);
+            kit::text(layer, name, small, ep ? P.stone_light : lv_color_mix(P.stone_light, hollow, 170), x, y + h - sh - 4, w, sh);
         } else {
             const int nw = w * 36 / 100;
             const bool left = (side == left_side());

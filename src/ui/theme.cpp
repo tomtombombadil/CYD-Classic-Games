@@ -38,8 +38,10 @@ void grey_light(Palette& g)
     // "make it all black")
     g.ink = c(kK);     g.muted = c(kK);
     g.piece_a = c(kD); g.piece_b = c(kL);   // red / yellow
-    g.frame = c(kK);   g.lit = c(kK);       g.win = c(kK);
-    g.sq_light = c(kW); g.sq_dark = c(kL);  g.felt = c(kL);
+    // lit is a light (gold) fill that dark text sits on, felt a dark table
+    // that light text sits on - kept that way round so text stays readable
+    g.frame = c(kK);   g.lit = c(kL);       g.win = c(kK);
+    g.sq_light = c(kW); g.sq_dark = c(kL);  g.felt = c(kD);
     g.stone_dark = c(kK); g.stone_light = c(kW);
     g.target = c(kK);  g.absent = c(kD);
 }

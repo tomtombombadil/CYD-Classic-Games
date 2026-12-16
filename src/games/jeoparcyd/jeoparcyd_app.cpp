@@ -168,7 +168,7 @@ void board_draw_cb(lv_event_t* e)
                 kit::fill_rect(layer, x, y, x + cell_w - 1, y + cell_h - 1, now ? P.lit : cl.used ? lv_color_mix(blue, P.screen, 90) : blue, 3);
                 if (!cl.used) {
                     snprintf(t, sizeof t, "%ld", long(g.value(r)));
-                    kit::text(layer, t, vf, P.lit, x, y, cell_w, cell_h);
+                    kit::text(layer, t, vf, ui::epaper() ? P.stone_light : P.lit, x, y, cell_w, cell_h);
                 }
             }
         }
@@ -828,7 +828,7 @@ void icon_draw_cb(lv_event_t* e)
         for (int c = 0; c < 3; ++c) {
             const int x = a.x1 + c * cw, y = a.y1 + r * ch;
             kit::fill_rect(layer, x + 1, y + 1, x + cw - 2, y + ch - 2, r == 1 && c == 1 ? P.lit : blue, 3);
-            if (!(r == 1 && c == 1)) kit::text(layer, "$", &lv_font_montserrat_12, P.lit, x, y, cw, ch);
+            if (!(r == 1 && c == 1)) kit::text(layer, "$", &lv_font_montserrat_12, ui::epaper() ? P.stone_light : P.lit, x, y, cw, ch);
         }
     kit::text(layer, "?", &lv_font_montserrat_20, P.stone_dark, a.x1 + cw, a.y1 + ch, cw, ch);
 }
