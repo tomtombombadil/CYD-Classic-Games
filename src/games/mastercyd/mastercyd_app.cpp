@@ -370,7 +370,7 @@ void menu_back()       { update_status(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, menu_stats, menu_back, open_menu};
-    kit::menu_solo("MasterCYD", kLevels, h, false);
+    kit::menu_solo(games::title_of(kId), kLevels, h, false);
 }
 
 // ---- Registry entry ------------------------------------------------------------------------------

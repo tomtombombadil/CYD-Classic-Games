@@ -20,9 +20,20 @@ const HelpPage kPages[] = {
         "\xE2\x80\xA2  Run of 5: 40\n"
         "\xE2\x80\xA2  Yaht-CYD (five alike): 50\n"
         "\xE2\x80\xA2  Chance: total of all dice\n"
+        "A box that doesn't fit scores 0.",
+        nullptr,
+        "\xE2\x80\xA2  3 / 4 of a Kind: total of all dice\n"
+        "\xE2\x80\xA2  Full House (3 + 2 alike): 25\n"
+        "\xE2\x80\xA2  Run of 4 (four in a row): 30\n"
+        "\xE2\x80\xA2  Run of 5: 40\n"
+        "\xE2\x80\xA2  Yaht-Sticky (five alike): 50\n"
+        "\xE2\x80\xA2  Chance: total of all dice\n"
         "A box that doesn't fit scores 0."},
     {"Extra Yaht-CYDs",
         "Each extra Yaht-CYD after a scored 50 earns 100 more. It must go in its number's upper box if that's empty; else in an open lower box, where Full House and the runs score in full; only with those all used, in an upper box for 0.\n"
+        "Stats keep every game's score, your best and average.",
+        "Extra Yaht-Stickies",
+        "Each extra Yaht-Sticky after a scored 50 earns 100 more. It must go in its number's upper box if that's empty; else in an open lower box, where Full House and the runs score in full; only with those all used, in an upper box for 0.\n"
         "Stats keep every game's score, your best and average."},
 };
 

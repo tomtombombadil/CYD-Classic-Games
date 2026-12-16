@@ -21,6 +21,7 @@
 //           BOARD_EPAPER                            1 = e-paper: black and white, slow
 //                                                   refresh, no backlight (default 0)
 //           BOARD_SD_SHARED_SPI                     SD on the panel's SPI bus (ESP-IDF sdspi)
+//           BOARD_STICKY_NAMES                      1 = "Sticky" game names (default 0)
 //
 // Colors: each board's default inversion is a best guess. If a particular
 // unit shows a negative image or swapped red/blue, fix it on the device
@@ -94,4 +95,7 @@
 
 #ifndef BOARD_EPAPER
 #define BOARD_EPAPER 0
+#endif
+#ifndef BOARD_STICKY_NAMES
+#define BOARD_STICKY_NAMES 0
 #endif

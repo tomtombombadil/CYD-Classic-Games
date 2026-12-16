@@ -13,6 +13,10 @@ namespace games {
 struct HelpPage {
     const char* title;     // short heading, Title Case ("The Idea")
     const char* text;      // body; "\n" for line breaks, "\xE2\x80\xA2 " bullets
+    // The Sticky's wording where it differs (games::sticky_names(); made by
+    // tools/make_help.py from a page that says "CYD"). nullptr = the same.
+    const char* sticky_title = nullptr;
+    const char* sticky_text  = nullptr;
 };
 
 struct Help {

@@ -730,7 +730,7 @@ void menu_back()       { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_solo("Sorry-CYD!", kLevels, h, false, "Pass and Play");
+    kit::menu_solo(games::title_of(kId), kLevels, h, false, "Pass and Play");
 }
 
 // ---- Registry entry ---------------------------------------------------------------------------

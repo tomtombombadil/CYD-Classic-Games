@@ -283,6 +283,16 @@ void how_to_play_key(lv_event_cb_t cb, intptr_t id)
     overlay_button(overlay(), "How To Play", cb, id);
 }
 
+// A help page's wording on this board (the Sticky has its own names).
+static const char* page_title(const games::HelpPage& p)
+{
+    return games::sticky_names() && p.sticky_title ? p.sticky_title : p.title;
+}
+static const char* page_text(const games::HelpPage& p)
+{
+    return games::sticky_names() && p.sticky_text ? p.sticky_text : p.text;
+}
+
 void how_to_play(void (*back)(), int page)
 {
     help_back = back;
@@ -302,7 +312,7 @@ void how_to_play(void (*back)(), int page)
     lv_obj_set_size(head, lv_pct(100), LV_SIZE_CONTENT);
     lv_obj_set_scrollable(head, false);
     lv_obj_t* ht = lv_label_create(head);
-    lv_label_set_text(ht, n ? h->pages[page].title : "How To Play");
+    lv_label_set_text(ht, n ? page_title(h->pages[page]) : "How To Play");
     lv_obj_set_style_text_font(ht, menu_font(), 0);
     lv_obj_set_style_text_color(ht, pal().entry, 0);
     if (n > 1) {
@@ -318,7 +328,7 @@ void how_to_play(void (*back)(), int page)
     lv_obj_t* body = lv_label_create(overlay());
     lv_label_set_long_mode(body, LV_LABEL_LONG_MODE_WRAP);
     lv_obj_set_width(body, lv_pct(100));
-    lv_label_set_text(body, n ? h->pages[page].text : "");
+    lv_label_set_text(body, n ? page_text(h->pages[page]) : "");
     lv_obj_set_style_text_font(body, large ? &lv_font_montserrat_20 : &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(body, pal().ink, 0);
     lv_obj_set_style_text_line_space(body, large ? 2 : 1, 0);

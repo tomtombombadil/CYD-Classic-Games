@@ -6,6 +6,7 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -21,7 +22,7 @@ const HelpPage kPages[] = {
         "Easy calls by the card alone and freezes after two right.\n"
         "Medium also changes middle cards and freezes before a risky call.\n"
         "Hard counts the cards still unseen and takes chances when you are close to winning."},
-    {"New Games", kHelpTwoPlayer},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
 };
 
 } // namespace

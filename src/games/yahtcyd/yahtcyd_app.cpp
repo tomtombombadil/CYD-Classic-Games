@@ -224,7 +224,7 @@ void card_draw_cb(lv_event_t* e)
             char name[24], val[16] = "";
             lv_color_t bg = P.key, ink = P.ink, vink = P.ink;
             if (box >= 0) {
-                snprintf(name, sizeof name, "%s", box_name(box));
+                snprintf(name, sizeof name, "%s", box == YahtCyd && games::sticky_names() ? "Yaht-Sticky" : box_name(box));
                 if (g.score[box] >= 0) {
                     // Used: filled in solid blue, so open boxes stand out
                     // (Tom: tell used from unused at a glance)
@@ -362,7 +362,7 @@ void open_stats()
         snprintf(c, sizeof c, "%lu", (unsigned long)sum.average());
         snprintf(d, sizeof d, "%lu", (unsigned long)sum.yahts);
         table_add(t, a, b, c, d);
-        const char* const head[4] = {"Games", "Best", "Average", "Yaht-CYDs"};
+        const char* const head[4] = {"Games", "Best", "Average", games::sticky_names() ? "Yaht-Stickies" : "Yaht-CYDs"};
         static const int8_t pct[4] = {22, 22, 26, 30};
         table_show(t, head, pct, hf, bf);
         Table& rt = scratch_table(1);
@@ -376,7 +376,7 @@ void open_stats()
             twoplayer::format_time(tm, sizeof tm, r.seconds);
             table_add(rt, s1, s2, s3, tm);
         }
-        const char* const head2[4] = {"Recent", "Upper", "Yaht-CYDs", "Time"};
+        const char* const head2[4] = {"Recent", "Upper", games::sticky_names() ? "Yaht-Stickies" : "Yaht-CYDs", "Time"};
         static const int8_t pct2[4] = {24, 22, 30, 24};
         table_show(rt, head2, pct2, hf, hf);
     }
@@ -417,7 +417,7 @@ void menu_back()       { update_status(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_solo("Yaht-CYD", nullptr, h, false);
+    kit::menu_solo(games::title_of(kId), nullptr, h, false);
 }
 
 // ---- Registry entry --------------------------------------------------------------------------

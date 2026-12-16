@@ -382,7 +382,7 @@ void options_open();
 
 match::Game make_game()
 {
-    match::Game g{kId, "You Sank My CYD!", kSides, result, turn, moves, play, reset, think, redraw};
+    match::Game g{kId, games::title_of(kId), kSides, result, turn, moves, play, reset, think, redraw};
     g.note = note;
     g.score = score;
     g.move_sound = move_sound;

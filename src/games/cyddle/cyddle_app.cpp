@@ -335,7 +335,7 @@ void menu_back()  { update_status(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, menu_stats, menu_back, open_menu};
-    kit::menu_solo("CYD-dle", kLevels, h, false);    // no Restart: the word is known (would game the stats)
+    kit::menu_solo(games::title_of(kId), kLevels, h, false);    // no Restart: the word is known (would game the stats)
 }
 
 // ---- Registry entry --------------------------------------------------------------------------

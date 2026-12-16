@@ -228,6 +228,7 @@ void setup()
     sh.board_name        = BOARD_NAME;
     sh.board_info        = board_info;
     sh.epaper            = BOARD_EPAPER;
+    sh.sticky_names      = BOARD_STICKY_NAMES;
     ui::app_begin(sh, settings, themes_store_load());
     Serial.printf("[app] picker up, free heap %lu\n", (unsigned long)ESP.getFreeHeap());
 }

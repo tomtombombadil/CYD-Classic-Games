@@ -446,6 +446,23 @@ void sticky_display_loop()
     xTaskNotifyGive(task);
 }
 
+bool sticky_display_gray4(const uint8_t* picture)
+{
+    if (!ready || !gray || !gray_first) return false;
+    for (uint32_t t0 = millis(); busy && millis() - t0 < 10000;) delay(10);
+    if (busy) return false;
+    gray_first = false;                          // this is the grey picture
+    pending = false;                             // (the canvas isn't shown)
+    memcpy(gray, picture, kFrameBytes * 2);
+    if (inverted)
+        for (size_t i = 0; i < kFrameBytes * 2; ++i) gray[i] = uint8_t(~gray[i]);   // 3 - level
+    memset(shown, 0xA5, kFrameBytes);            // the next mono frame differs
+    job_gray = true;
+    busy = true;
+    xTaskNotifyGive(task);
+    return true;
+}
+
 void sticky_display_clean()
 {
     clean = true;

@@ -6,7 +6,9 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 using games::kHelpWireless;
+using games::kHelpWirelessSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -20,8 +22,8 @@ const HelpPage kPages[] = {
         "Make a mill and the men you may take get a red ring: tap one. Men in a mill are safe while the other side has men outside mills.\n"
         "Tap your new man again to take that move back.\n"
         "The last move is tinted; a red ring on an empty point shows where a man was taken. 50 moves each with nothing taken is a draw."},
-    {"New Games", kHelpTwoPlayer},
-    {"Wireless", kHelpWireless},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
+    {"Wireless", kHelpWireless, nullptr, kHelpWirelessSticky},
 };
 
 } // namespace

@@ -772,7 +772,7 @@ int main(int argc, char** argv)
     if (argc > 1 && strcmp(argv[1], "--agent") == 0) return agent_main(argc, argv);
     if (argc < 4) { fprintf(stderr, "usage: preview <w> <h> <out prefix> [epaper]\n"); return 2; }
     // "epaper": stage it as an e-paper board (the Sticky: 240 400 epaper) -
-    // grey themes, no moving shows, minute clocks
+    // grey themes, no moving shows, minute clocks, Sticky game names
     const bool epaper = argc > 4 && strcmp(argv[4], "epaper") == 0;
     W = atoi(argv[1]); H = atoi(argv[2]);
     const std::string out = argv[3];
@@ -814,6 +814,7 @@ int main(int argc, char** argv)
     if (epaper) {
         sh.board_name = "ESP32-S3 3.97\" E-Paper Capacitive";
         sh.epaper = true;
+        sh.sticky_names = true;     // the Sticky's game names
         sh.set_brightness = nullptr;
         sh.toggle_swap_rb = nullptr;
         sh.board_info = [](char* out, size_t cap) {

@@ -6,6 +6,7 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -23,7 +24,7 @@ const HelpPage kPages[] = {
         "Tap Solve, then tap letters: they fill the blanks in reading order (the gold tile is next). Delete takes one back; Cancel goes back to your turn.\n"
         "Right wins the round; wrong passes the turn.\n"
         "Computer: Easy solves late, Hard knows lots of puzzles and solves early."},
-    {"New Games", kHelpTwoPlayer},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
 };
 
 } // namespace

@@ -6,6 +6,7 @@ namespace {
 
 using games::HelpPage;
 using games::kHelpTwoPlayer;
+using games::kHelpTwoPlayerSticky;
 
 const HelpPage kPages[] = {
     {"The Idea",
@@ -22,7 +23,7 @@ const HelpPage kPages[] = {
         "\xE2\x80\xA2  1-2-3-4-5-6 = 1500, three pairs = 1500\n"
         "\xE2\x80\xA2  Four of a kind and a pair = 1500, two triples = 2500\n"
         "Dice count only in the roll they came up in."},
-    {"New Games", kHelpTwoPlayer},
+    {"New Games", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},
 };
 
 } // namespace

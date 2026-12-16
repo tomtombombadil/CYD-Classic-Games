@@ -59,5 +59,12 @@ struct GameInfo {
 int             count();
 const GameInfo& get(int index);
 int             find(const char* id);          // -1 if unknown
+const char*     title_of(const char* id);      // the shown title (id if unknown)
+
+// The Sticky's names (src/games/sticky_names.def): "Sticky" where the CYD
+// build says "CYD". Set once at start (Shell::sticky_names); games that
+// name themselves use title_of(kId), help pages pick their sticky text.
+void set_sticky_names(bool on);
+bool sticky_names();
 
 } // namespace games

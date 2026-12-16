@@ -365,6 +365,7 @@ void app_begin(const Shell& shell, const UiSettings& settings, const CustomTheme
     H = shell;
     S = settings;
     set_greyscale(H.epaper);
+    games::set_sticky_names(H.sticky_names);
     set_custom_themes(themes);
     set_theme(S.theme);
     metrics_update();

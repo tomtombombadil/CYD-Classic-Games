@@ -13,13 +13,33 @@ def c(s):
         out.append('"' + l + ('\\n' if i < len(lines) - 1 else '') + '"')
     return "\n        ".join(out)
 
+# The Sticky build's names (Tom, 2026-12-16; src/games/sticky_names.def):
+# a page whose title or text says "CYD" gets a Sticky version made with
+# these swaps. A "CYD" left over stops the script - add a swap for it.
+STICKY = [
+    ("Yaht-CYDs", "Yaht-Stickies"),
+    ("Yaht-CYD", "Yaht-Sticky"),
+    ("The CYD hides", "The Sticky hides"),
+]
+
+def sticky(s):
+    for a, b in STICKY:
+        s = s.replace(a, b)
+    if "CYD" in s:
+        raise SystemExit(f"make_help.py: no Sticky wording for: {s[:60]}...")
+    return s
+
 def write(gid, pages, two_player=False):
     body = []
     for title, text in pages:
         if text is None:
-            body.append('    {"%s", kHelpTwoPlayer},' % title)
+            body.append('    {"%s", kHelpTwoPlayer, nullptr, kHelpTwoPlayerSticky},' % title)
         elif text == "@WIRELESS":
-            body.append('    {"%s", kHelpWireless},' % title)
+            body.append('    {"%s", kHelpWireless, nullptr, kHelpWirelessSticky},' % title)
+        elif "CYD" in title or "CYD" in text:
+            st = sticky(title)
+            body.append('    {"%s",\n        %s,\n        %s,\n        %s},' % (
+                title, c(text), '"%s"' % st if st != title else "nullptr", c(sticky(text))))
         else:
             body.append('    {"%s",\n        %s},' % (title, c(text)))
     src = f'''// How To Play pages for this game (see src/games/help.h). Plain data.
@@ -28,7 +48,7 @@ def write(gid, pages, two_player=False):
 namespace {{
 
 using games::HelpPage;
-{'using games::kHelpTwoPlayer;' + chr(10) if two_player else ''}{'using games::kHelpWireless;' + chr(10) if any(t == "@WIRELESS" for _, t in pages) else ''}
+{'using games::kHelpTwoPlayer;' + chr(10) + 'using games::kHelpTwoPlayerSticky;' + chr(10) if two_player else ''}{'using games::kHelpWireless;' + chr(10) + 'using games::kHelpWirelessSticky;' + chr(10) if any(t == "@WIRELESS" for _, t in pages) else ''}
 const HelpPage kPages[] = {{
 {chr(10).join(body)}
 }};

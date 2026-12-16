@@ -80,6 +80,9 @@ struct Shell {
     // become four greys, animations jump to their end, clocks show whole
     // minutes, no win flash. See epaper() below.
     bool epaper;
+    // The Seeed reTerminal Sticky's game names (games::set_sticky_names):
+    // "Sticky" where other boards say "CYD" (Tom, 2026-12-16).
+    bool sticky_names;
 };
 
 // Device log lines (printf style). log_event goes to the log file; log_step is for

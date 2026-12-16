@@ -878,13 +878,20 @@ Seeed Studio's reTerminal Sticky is not a CYD, but runs the same games on its
 - **Four greys.** The Light and Dark themes are redrawn in white, light
   grey, dark grey and black (the greys are fine dot patterns), so pieces,
   card suits and highlights stay apart. Where a game has more colors than
-  that: CYD-dle's marks are black (right place), light grey (in the word)
-  and dark grey (not in it); MasterCYD's pegs carry the numbers 1-6; in
-  Sorry-CYD!, Escape from CYD and Trivial CYD the green player is white.
+  that: Word Sticky's marks are black (right place), light grey (in the word)
+  and dark grey (not in it); MasterSticky's pegs carry the numbers 1-6; in
+  Sorry-Sticky!, Escape from AtlanSticky and Sticky Trivia the green player
+  is white.
   Custom themes work too, each color going to the nearest grey. The splash
-  picture uses the screen's true four-grey mode.
+  is its own "Sticky Edition" picture in the screen's true four-grey mode.
+- **Sticky names.** Games named after the CYD are named after the Sticky
+  here: MasterSticky, Word Sticky, You Sank My Sticky!, Escape from
+  AtlanSticky, Sorry-Sticky!, Who Wants To Be A Sticky?, Leopardy, Hollywood
+  Stickies, Sticky Trivia, Deal or No Sticky, Press Your Sticky, Card Sharks
+  Sticky, Wheel of Sticky and Yaht-Sticky. Saves, stats and wireless play are
+  the same, so a Sticky plays a CYD nearby.
 - **Slower screen.** A change takes a moment to appear, so moving shows jump
-  to their end: the wheel lands at once, the shell in You Sank My CYD! hangs
+  to their end: the wheel lands at once, the shell in You Sank My Sticky! hangs
   in the sights while it whistles and then hits, Mancala's seeds land
   together, and there is no win flash or bouncing cards. Clocks (Sudoku,
   Minesweeper, ...) move on whole minutes. Every 20 changes the screen

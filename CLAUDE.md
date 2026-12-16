@@ -111,7 +111,9 @@ never typed (SPEC section 5).
     `HELP OVERFLOW` if text runs into the keys. Keep it current when a
     game's rules or controls change. The texts live in
     `tools/make_help.py` (run it to regenerate every `<id>_help.cpp`):
-    edit there, not in the .cpp.
+    edit there, not in the .cpp. A page that says "CYD" gets a Sticky
+    version (`HelpPage::sticky_text`) from the script's `STICKY` swaps;
+    a "CYD" with no swap stops the script.
   - `<id>_app.cpp` - the registry entry (`games::GameOps <id>_ops`: open,
     close, save, tick, restyle, summary for "Continue", icon) and the
     save/stats glue through the shell.
@@ -121,7 +123,19 @@ never typed (SPEC section 5).
   modes, "blurb")` line each). `src/games/registry.*` builds the table from
   it and `tools/make_site.py` reads it for the web page; nothing else
   hard-codes the game list. Adding a game = folder (incl. `<id>_help.cpp`)
-  + `games.def` line.
+  + `games.def` line. A game that names itself (menus, `match::Game`)
+  uses `games::title_of(kId)`, never a literal - the Sticky renames it.
+- Sticky names (Tom, 2026-12-16): the Sticky build says "Sticky" where
+  CYDs say "CYD" - `src/games/sticky_names.def` (MasterSticky, Word Sticky
+  (CYD-dle), You Sank My Sticky!, Escape from AtlanSticky, Sorry-Sticky!,
+  Who Wants To Be A Sticky?, Leopardy (Jeopar-CYD!), Hollywood Stickies,
+  Sticky Trivia, Deal or No Sticky, Press Your Sticky, Card Sharks Sticky,
+  Wheel of Sticky, Yaht-Sticky; help "this Sticky", "another board
+  nearby"), on with `BOARD_STICKY_NAMES` -> `Shell::sticky_names` ->
+  `games::set_sticky_names()` (a second registry table in flash, no RAM).
+  Never renamed: ids, save tags, stats files and CSV headers, wireless
+  keys, the SD folder, the TTB-CYD-CG file prefix, the web page's game
+  list (one site for all boards), the log header.
 - Shared game code in `src/games/common/`:
   - `two_player.*`, `puzzle_stats.*` (plain C++, host-tested): stats CSV
     formats for two-player games and solo puzzles.
@@ -895,7 +909,11 @@ never typed (SPEC section 5).
 - Boot: a splash image (3 designs, alternating each boot, sized per board)
   drawn straight to the panel with LovyanGFX's JPEG decoder, then wait for
   a tap, then the picker. Source art in `assets/splash/`, headers made by
-  `tools/make_splash.py`.
+  `tools/make_splash.py`. The Sticky has its own picture (Tom's art,
+  "Sticky Edition", 480x800 at `assets/splash/sticky/splash<N>.jpg`):
+  `tools/make_sticky_splash.py` dithers it to the panel's four greys with
+  error diffusion into a ready Gray4 frame (`splash_sticky_gray4.h`,
+  96 KB each), sent by `sticky_display_gray4()`.
 
 ## Sudoku (ported from CYD-Sudoku v1.0.0 - keep its behavior, but fix real issues: Tom, 2026-10-03)
 - Restart This Puzzle: an unsolved puzzle keeps its clock and hint count;
@@ -1108,8 +1126,8 @@ never typed (SPEC section 5).
     Dark = Light negative); the converter maps any color to the nearest of
     the four and draws L/D as fixed 4x4 Bayer patterns (11 / 5 white dots
     of 16) on the fast black-and-white partial refresh (Seeed's Gray4 is a
-    full refresh only). Splash = the first picture: real Gray4 refresh,
-    dithered to 4 levels, then a full mono refresh. Unchanged frames are
+    full refresh only). Splash = the first picture: real Gray4 refresh of
+    Tom's Sticky art at full panel resolution, then a full mono refresh. Unchanged frames are
     not refreshed. On e-paper: no win flash, no card celebration, wheel
     lands at once (holds kHoldMs), Sank's shell doesn't move (sights, then
     the full-grown hit), Mancala sows at once, `kit::Clock` and Sudoku

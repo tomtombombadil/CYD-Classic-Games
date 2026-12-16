@@ -38,6 +38,7 @@
 #include <LovyanGFX.hpp>
 
 #define BOARD_EPAPER            1    // slow refresh, black and white, no backlight
+#define BOARD_STICKY_NAMES      1    // "Sticky" where other boards say "CYD" (Tom)
 #define BOARD_TOUCH_RESISTIVE   0
 #define BOARD_PIN_BOOT_BTN      4    // the AI / power button
 #define BOARD_SD_USABLE         1
@@ -100,6 +101,9 @@ public:
 void sticky_power_begin();                     // first thing at boot: hold the power latch
 void sticky_display_loop();                    // from loop(): starts the next refresh when due
 void sticky_display_clean();                   // next refresh is a full one (clears ghosting)
+// The splash: a ready four-grey panel frame (tools/make_sticky_splash.py),
+// sent with the Gray4 refresh instead of the canvas. False = not sent.
+bool sticky_display_gray4(const uint8_t* picture);
 void sticky_display_sleep();                   // finish refreshing, then the panel's sleep mode
 const char* sticky_display_controller();       // "SSD1677" / "SSD2677" / "none"
 // Buttons, from loop(). Returns what happened since the last call.

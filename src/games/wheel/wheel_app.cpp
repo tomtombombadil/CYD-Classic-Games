@@ -934,7 +934,7 @@ void menu_back() { update(); }
 void open_menu()
 {
     kit::MenuHandlers h{menu_pick, open_stats, menu_back, open_menu};
-    kit::menu_two_player("Wheel of CYD", h);
+    kit::menu_two_player(games::title_of(kId), h);
 }
 
 // ---- Registry entry --------------------------------------------------------------------------
